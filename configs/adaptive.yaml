@@ -1,0 +1,65 @@
+# Centralized Configuration for E-RAG Adaptive (Phase 4+)
+# Preserves historical configs untouched while providing a single authority
+# for adaptive policies, pricing, operating budgets, and emergency ceilings.
+
+model:
+  provider: groq
+  name: openai/gpt-oss-20b
+  reasoning_effort: low
+  max_tokens: 1024
+  prompt_price_per_m_usd: 0.15
+  completion_price_per_m_usd: 0.60
+
+retrieval:
+  method: bm25        # bm25 | minilm | bge (independently configurable per benchmark run)
+  setting: distractor # distractor | pooled
+
+nli:
+  model: cross-encoder/nli-deberta-v3-base
+  window: 2
+  batch: 16
+  theta_s: 0.50
+  theta_c: 0.50
+  verification_mode: safe  # safe | lexical_prefilter
+
+epistemic:
+  w_s: 1.8
+  w_c: 2.5
+  clip: 6.0
+  propagate: true
+  theta_fast: 0.80
+  theta_gap: 0.60
+  theta_abs: 0.40
+  theta_contradiction: 0.80
+
+adaptive_budget:
+  # Marginal cost-benefit parameters (operating policy)
+  min_utility_ratio: 0.15
+  min_epistemic_gain: 0.03
+  reallocation_confidence_band_low: 0.35
+  reallocation_confidence_band_high: 0.80
+  cpu_nli_pair_cost_weight: 0.02
+
+  # Emergency Safety Ceilings (single centralized authority)
+  emergency_ceilings:
+    max_llm_calls: 12
+    max_total_tokens: 16384
+    max_api_cost_usd: 0.05
+    max_retrieval_ops: 6
+    max_reasoning_hops: 4
+    max_pool_size: 15
+    max_nli_ops: 40
+    max_sc_samples: 5
+    max_claims: 5
+    max_wall_clock_s: 45.0
+
+ircot:
+  label: ircot_controlled
+  k: 3
+  max_steps: 4
+  pool_cap: 12
+  step_max_tokens: 768     # Increased from historical 256 to prevent gpt-oss-20b reasoning-token truncation (F-07)
+  answer_max_tokens: 1024
+  empty_step_retries: 1
+  temperature: 0.0
+

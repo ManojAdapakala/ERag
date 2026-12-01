@@ -1,0 +1,37 @@
+Component,Parameter,Base_Config_Val,Balanced_Config_Val,Final_Freeze_Val,Status,Dynamic_Or_Static,Audited_Code_Location,Mathematical_Definition_And_Audit_Notes
+Retrieval,k,3,3,3,Implemented and tested,Static,src/retrieval/index.py:118,Fixed top-k paragraphs retrieved per search operation.
+Retrieval,setting,distractor,distractor,distractor,Implemented and tested,Static,src/retrieval/index.py:169,Evaluated on 10-paragraph distractor pool per question (or pooled).
+Retrieval,embedder,all-MiniLM-L6-v2,all-MiniLM-L6-v2,all-MiniLM-L6-v2,Implemented and tested,Static,src/retrieval/index.py:28,Dense encoder. BGE and BM25 supported via RetrieverFactory.
+Retrieval,bge_prefix,N/A,N/A,N/A,Implemented and tested,Static,src/retrieval/index.py:40,Prefix 'Represent this sentence for searching relevant passages: ' applied to BGE queries.
+Retrieval,pool_cap,12,12,12,Implemented and tested,Static,src/systems/erag.py:230,Hard ceiling on total accumulated retrieved paragraphs.
+NLI,model,nli-deberta-v3-base,nli-deberta-v3-base,nli-deberta-v3-base,Implemented and tested,Static,src/epistemic/nli.py:18,Cross-encoder NLI model with dynamic label resolution.
+NLI,window,2,2,2,Implemented and tested,Static,src/epistemic/nli.py:73,Sliding sentence window size with prepended paragraph title.
+NLI,batch,16,16,16,Implemented and tested,Static,src/epistemic/nli.py:20,Batch size for torch inference on CPU.
+NLI,theta_s,0.5,0.5,0.5,Implemented and tested,Static,src/epistemic/nli.py:60; src/systems/erag.py:258,Support threshold. Note: erag.py uses 0.70 default for veto check (discrepancy).
+NLI,theta_c,0.5,0.5,0.5,Implemented and tested,Static,src/epistemic/nli.py:61; src/systems/erag.py:259,Contradiction threshold. Note: erag.py uses 0.80 default for veto check.
+NLI,pre_filter,false,true,false,Implemented and tested,Static heuristic,src/epistemic/nli.py:100,Subject entity overlap filter to skip non-matching sentence windows.
+E-RAG,max_hops,2,2,2,Implemented and tested,Static ceiling,src/systems/erag.py:190,Maximum retrieval-reasoning iterations before forced loop break.
+E-RAG,sc_samples,5,3,5,Implemented and tested,Static,src/systems/erag.py:153,Self-consistency completion count at hop 0.
+E-RAG,sc_temperature,0.7,0.7,0.7,Implemented and tested,Static,src/systems/erag.py:154,Sampling temperature for self-consistency completions.
+E-RAG,post_hop_resample,always,conditional,always,Implemented and tested,Partially dynamic,src/systems/erag.py:237,Controls whether self-consistency is rerun at hop > 0.
+E-RAG,sc_samples_post_hop,5,3,5,Implemented and tested,Static,src/systems/erag.py:241,Sample count for post-hop self-consistency when triggered.
+E-RAG,w_s,1.0,1.0,1.0,Implemented and tested,Static,src/epistemic/belief_graph.py:50,Support evidence weight in logit update: z = logit(c0) + w_s*sup - w_c*con.
+E-RAG,w_c,2.0,1.0,1.0,Implemented and tested,Static,src/epistemic/belief_graph.py:51,Contradiction evidence weight in logit update.
+E-RAG,clip,6.0,6.0,6.0,Implemented and tested,Static,src/epistemic/belief_graph.py:52,Logit bounding clamp: z in [-clip, +clip].
+E-RAG,theta_fast,0.8,0.8,0.8,Implemented and tested,Static threshold,src/systems/erag.py:198,Fast Path agreement threshold; exits at hop 0 if critical claims >= 0.8.
+E-RAG,theta_gap,0.6,0.6,0.6,Implemented and tested,Static threshold,src/systems/erag.py:208,Epistemic gap threshold; triggers retrieval if claim eff < 0.6.
+E-RAG,theta_abs,0.4,0.4,0.4,Implemented and tested,Static threshold,src/systems/erag.py:272,Abstention threshold; returns 'unknown' if answer eff < 0.4.
+E-RAG,max_claims,5,5,5,Implemented and tested,Static ceiling,src/systems/erag.py:169,Maximum atomic claims parsed from draft answer.
+E-RAG,confidence_def,majority,majority,majority,Implemented and tested,Static,src/systems/erag.py:34,majority (top_count/k) vs draft_agreement (match_count/k).
+E-RAG,claim_strategy,full_reextract,incremental,full_reextract,Implemented and tested,Partially dynamic,src/systems/erag.py:166,full_reextract vs incremental vs single_atomic.
+E-RAG,eig_strategy,llm,llm,llm,Implemented and tested,Static heuristic,src/systems/erag.py:80,llm (propose 3 queries) vs direct (claim text). Formerly claimed as formal EIG.
+E-RAG,saturation_precheck,false,true,false,Implemented and tested,Static,src/systems/erag.py:218,Early exit if pool size reaches pool_cap.
+E-RAG,relational_bridge_heuristic,N/A,N/A,N/A,Partially implemented,Static regex,src/epistemic/claims.py:57,Hardcoded regex pattern for 'director of' etc. Not a general bridge verifier.
+IRCoT,max_steps,4,4,4,Implemented and tested,Static ceiling,src/systems/ircot.py:45,Maximum CoT reasoning sentences generated.
+IRCoT,pool_cap,12,12,12,Implemented and tested,Static ceiling,src/systems/ircot.py:46,Maximum context pool size.
+IRCoT,max_tokens,256,256,256,Implemented and tested,Static ceiling,src/systems/ircot.py:30,Per-step generation limit. Caused 4.0% premature halts when empty.
+LLM,reasoning_effort,low,low,low,Implemented and tested,Static,configs/base.yaml:4,Reasoning effort for gpt-oss-20b.
+LLM,max_tokens,1024,1024,1024,Implemented and tested,Static ceiling,src/llm/client.py:103,Generation token budget.
+Budget,manager,N/A,N/A,N/A,Missing,Missing,N/A,Centralized dynamic budget manager is missing. Replaced by ad-hoc caps.
+Query_Analyzer,profile,N/A,N/A,N/A,Missing,Missing,N/A,Multi-dimensional query complexity/profile analyzer is missing.
+

@@ -1,0 +1,15 @@
+{
+  "exp_id": "phase9_test_frozen",
+  "timestamp_utc": "2026-11-13T22:26:23.642075+00:00",
+  "git_commit": "d34002812dc95b634e211f24f412c9e623693b03",
+  "config_path": "configs/adaptive.yaml",
+  "config_sha256": "092ad2a5d19d8266b4c0d5d7940eb8b3df8fad3dac768845014e5abd47397f2f",
+  "dataset": "2wikimultihopqa",
+  "split": "test",
+  "split_file": "data/manifests/2wikimultihopqa/test.jsonl",
+  "split_sha256": "d9868553d93f48f8c065ccc1ab3317516131d1c01d12c5f03c7e57ae5c8c6b12",
+  "system": "erag_adaptive",
+  "retriever": "bm25",
+  "n_examples": 400,
+  "peak_ram_mb": 1734.625
+}

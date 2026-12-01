@@ -1,0 +1,147 @@
+{
+  "manifest_version": "1.0",
+  "seed": 13,
+  "preprocessing_version": "v1.0_normalized_schema",
+  "corpus_integrity_policy": "Retrieval corpora are constructed per question using NormalizedExample.to_retriever_paragraphs(), which strictly omits gold answers, supporting_facts, KG evidences, question_decomposition, and paragraph is_supporting flags. Both E-RAG Adaptive and IRCoT-Controlled receive identical NormalizedRetrieverFactory instances.",
+  "datasets": {
+    "hotpotqa": {
+      "dataset_name": "HotpotQA",
+      "dataset_id": "hotpotqa",
+      "version": "dev_distractor_v1",
+      "source": "Official HotpotQA distractor dev release (hotpot_dev_distractor_v1.json)",
+      "raw_file": "data/raw/hotpot_dev_distractor_v1.json",
+      "raw_sha256": "e3da074df24e8369009918aa5cdbdd254dadcde4c63f7569d36afd6f2268caa8",
+      "preprocessing_version": "v1.0_normalized_schema",
+      "question_id_policy": "Preserved original HotpotQA `_id` hashes verbatim without modification.",
+      "evidence_annotation_format": "supporting_facts: [[title, sent_idx], ...]; context: [[title, [sent_0, ...]], ...] (10 paragraphs per item).",
+      "exclusions_and_limitations": [
+        "EXPLICIT DEVELOPMENT DISCLOSURE: HotpotQA Test-400 (data/manifests/test.jsonl) was previously evaluated in historical Phases 1-5 of this project. It serves as an established continuity benchmark rather than an untouched holdout.",
+        "All splits sampled from hard-level distractor setting (bridge=80%, comparison=20%)."
+      ],
+      "splits": {
+        "debug": {
+          "path": "data/manifests/debug.jsonl",
+          "n": 50,
+          "sha256": "e5d9a28cac7a76a8bc902da34ee77daf8db1a6ae8c2e57f1de07e977f4ade2e9",
+          "corpus_sha256": "8707ecad5e1bc4d5f8a91e1272fe44cd487164569c0ff9e496e4f74494d612cc",
+          "by_type": {
+            "comparison": 14,
+            "bridge": 36
+          },
+          "previously_used_for_development": true
+        },
+        "dev": {
+          "path": "data/manifests/dev.jsonl",
+          "n": 100,
+          "sha256": "f3b64102ab02c74af51304f078232dc0886943e3e998d59cb2a54dac97217c78",
+          "corpus_sha256": "e41e101cde1c637f5c692e5e6c271cce489328015d29ac3c5b8c3a8bd8f4ec2f",
+          "by_type": {
+            "bridge": 80,
+            "comparison": 20
+          },
+          "previously_used_for_development": true
+        },
+        "test": {
+          "path": "data/manifests/test.jsonl",
+          "n": 400,
+          "sha256": "891fd4c16d4b9c5f2023a8f0839f5ae9025a6d6170e1a4c2d25a7ee76e692f2e",
+          "corpus_sha256": "a004a9dfe2769dd0ec9aa3ab20e8ab885136aafac1c1e6f121bda6fd792db419",
+          "by_type": {
+            "bridge": 320,
+            "comparison": 80
+          },
+          "previously_used_for_development": true
+        }
+      }
+    },
+    "2wikimultihopqa": {
+      "dataset_name": "2WikiMultiHopQA",
+      "dataset_id": "2wikimultihopqa",
+      "version": "dev_v1 (xanhho/2WikiMultihopQA)",
+      "source": "HuggingFace official author repository xanhho/2WikiMultihopQA (dev.parquet)",
+      "raw_file": "data/raw/2wikimultihop_dev.parquet",
+      "raw_sha256": "c0d8b60b9026b728fb07ad74c5252a0f188f6942e8ba5c02df4dfa369502ea8d",
+      "total_source_examples": 12576,
+      "malformed_excluded": 0,
+      "preprocessing_version": "v1.0_normalized_schema",
+      "question_id_policy": "Preserved original 2WikiMultiHopQA `_id` strings verbatim.",
+      "evidence_annotation_format": "supporting_facts: [[title, sent_idx], ...]; evidences: [[subj, rel, obj], ...] KG reasoning triples; context: [[title, [sent_0, ...]], ...] (10 paragraphs per item).",
+      "exclusions_and_limitations": [
+        "Stratified across all 4 official reasoning types (compositional, comparison, bridge_comparison, inference) with seed=13.",
+        "Test-400 split is strictly untouched and disjoint from Dev-100."
+      ],
+      "splits": {
+        "dev": {
+          "path": "data/manifests/2wikimultihopqa/dev.jsonl",
+          "n": 100,
+          "sha256": "bb94f79c086e4677ebc9d28745fd9e11c646bffe13f65b6b99a0705ee50a6e92",
+          "corpus_sha256": "1da3e06b08a449d41bc572eaa4064296a57459bbb2c5945b73544f16f9514b08",
+          "by_type": {
+            "compositional": 42,
+            "bridge_comparison": 22,
+            "comparison": 24,
+            "inference": 12
+          },
+          "previously_used_for_development": false
+        },
+        "test": {
+          "path": "data/manifests/2wikimultihopqa/test.jsonl",
+          "n": 400,
+          "sha256": "d9868553d93f48f8c065ccc1ab3317516131d1c01d12c5f03c7e57ae5c8c6b12",
+          "corpus_sha256": "9f7c7c069a2b2eb3308358ed05a6550cc3620c6961eb1d30a96e567199125f78",
+          "by_type": {
+            "comparison": 97,
+            "compositional": 167,
+            "bridge_comparison": 88,
+            "inference": 48
+          },
+          "previously_used_for_development": false
+        }
+      }
+    },
+    "musique": {
+      "dataset_name": "MuSiQue",
+      "dataset_id": "musique",
+      "version": "musique_ans_v1.0_dev",
+      "source": "HuggingFace dgslibisey/MuSiQue (musique_ans_v1.0_dev.jsonl)",
+      "raw_file": "data/raw/musique_ans_v1.0_dev.jsonl",
+      "raw_sha256": "15fa63794d18a94ce12411aca6e2327e65b6e83b0b1490efab3f1962e48abf3b",
+      "total_source_examples": 2417,
+      "malformed_excluded": 0,
+      "preprocessing_version": "v1.0_normalized_schema",
+      "question_id_policy": "Preserved original MuSiQue `id` strings (e.g., `2hop__...`, `3hop__...`, `4hop__...`) verbatim.",
+      "evidence_annotation_format": "paragraphs: [{idx, title, paragraph_text, is_supporting}]; question_decomposition: ordered [{id, question, answer, paragraph_support_idx}]. `is_supporting` is strictly stripped from retrieval corpus.",
+      "exclusions_and_limitations": [
+        "Uses official answerable subset (musique_ans_v1.0_dev, 2,417 items across 2-hop, 3-hop, and 4-hop chains).",
+        "1,293 / 2,417 source examples contain multiple distinct paragraphs sharing the same Wikipedia article title; corpus indexing and recall matching strictly use unique `passage_id` and `paragraph_idx` rather than title alone.",
+        "Test-400 split is strictly untouched and disjoint from Dev-100."
+      ],
+      "splits": {
+        "dev": {
+          "path": "data/manifests/musique/dev.jsonl",
+          "n": 100,
+          "sha256": "ea0d4d9a035919aa4d9b3af7e65d97ab14fe367867738e18f273805358a20121",
+          "corpus_sha256": "01df9715969482928262665485ba0c40f906d4abce58a151d656422401902057",
+          "by_hops": {
+            "2hop": 52,
+            "3hop": 31,
+            "4hop": 17
+          },
+          "previously_used_for_development": false
+        },
+        "test": {
+          "path": "data/manifests/musique/test.jsonl",
+          "n": 400,
+          "sha256": "0dec907f03a60ffdff4f53b7197fa73ed870c4bf21f6dd70f0979461d60ef9f3",
+          "corpus_sha256": "be8716a0ef107e43da417a0a9d18e6c47f1ad3c66b5b6dd02ffa41120a71ff8f",
+          "by_hops": {
+            "3hop": 126,
+            "4hop": 67,
+            "2hop": 207
+          },
+          "previously_used_for_development": false
+        }
+      }
+    }
+  }
+}

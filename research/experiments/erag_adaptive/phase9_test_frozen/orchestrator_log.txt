@@ -1,0 +1,182 @@
+[2026-11-13 14:31:51 UTC] Starting Phase 9 Sequential Benchmark Execution (18 cells, N=400 per cell)
+[2026-11-13 14:31:51 UTC] Verifying Phase 8 code freeze manifest...
+[2026-11-13 14:31:52 UTC] Freeze verified successfully. Working tree is 100% compliant.
+[2026-11-13 14:31:52 UTC] --- STARTING CELL hotpotqa | ircot_controlled | bm25 (1/18) ---
+[2026-11-13 14:42:20 UTC] COMPLETED CELL hotpotqa | ircot_controlled | bm25 (1/18) in 628.6s (10.48m).
+[2026-11-13 14:42:20 UTC] --- STARTING CELL hotpotqa | ircot_controlled | minilm (2/18) ---
+[2026-11-13 14:55:58 UTC] COMPLETED CELL hotpotqa | ircot_controlled | minilm (2/18) in 818.0s (13.63m).
+[2026-11-13 14:55:58 UTC] --- STARTING CELL hotpotqa | ircot_controlled | bge (3/18) ---
+[2026-11-13 15:33:19 UTC] COMPLETED CELL hotpotqa | ircot_controlled | bge (3/18) in 2240.8s (37.35m).
+[2026-11-13 15:33:19 UTC] --- STARTING CELL hotpotqa | erag_adaptive | bm25 (4/18) ---
+[2026-11-13 17:46:12 UTC] COMPLETED CELL hotpotqa | erag_adaptive | bm25 (4/18) in 7973.2s (132.89m).
+[2026-11-13 17:46:12 UTC] --- STARTING CELL hotpotqa | erag_adaptive | minilm (5/18) ---
+[2026-11-13 19:01:47 UTC] COMPLETED CELL hotpotqa | erag_adaptive | minilm (5/18) in 4534.9s (75.58m).
+[2026-11-13 19:01:47 UTC] --- STARTING CELL hotpotqa | erag_adaptive | bge (6/18) ---
+[2026-11-13 20:17:54 UTC] COMPLETED CELL hotpotqa | erag_adaptive | bge (6/18) in 4566.9s (76.12m).
+[2026-11-13 20:17:54 UTC] --- STARTING CELL 2wikimultihopqa | ircot_controlled | bm25 (7/18) ---
+[2026-11-13 20:26:44 UTC] COMPLETED CELL 2wikimultihopqa | ircot_controlled | bm25 (7/18) in 530.1s (8.84m).
+[2026-11-13 20:26:44 UTC] --- STARTING CELL 2wikimultihopqa | ircot_controlled | minilm (8/18) ---
+[2026-11-13 20:37:47 UTC] COMPLETED CELL 2wikimultihopqa | ircot_controlled | minilm (8/18) in 662.7s (11.05m).
+[2026-11-13 20:37:47 UTC] --- STARTING CELL 2wikimultihopqa | ircot_controlled | bge (9/18) ---
+[2026-11-13 21:02:04 UTC] COMPLETED CELL 2wikimultihopqa | ircot_controlled | bge (9/18) in 1457.3s (24.29m).
+[2026-11-13 21:02:04 UTC] --- STARTING CELL 2wikimultihopqa | erag_adaptive | bm25 (10/18) ---
+[2026-11-13 22:26:26 UTC] COMPLETED CELL 2wikimultihopqa | erag_adaptive | bm25 (10/18) in 5062.0s (84.37m).
+[2026-11-13 22:26:26 UTC] --- STARTING CELL 2wikimultihopqa | erag_adaptive | minilm (11/18) ---
+[2026-11-13 23:29:16 UTC] COMPLETED CELL 2wikimultihopqa | erag_adaptive | minilm (11/18) in 3769.8s (62.83m).
+[2026-11-13 23:29:16 UTC] --- STARTING CELL 2wikimultihopqa | erag_adaptive | bge (12/18) ---
+[2026-11-14 00:36:48 UTC] COMPLETED CELL 2wikimultihopqa | erag_adaptive | bge (12/18) in 4051.7s (67.53m).
+[2026-11-14 00:36:48 UTC] --- STARTING CELL musique | ircot_controlled | bm25 (13/18) ---
+[2026-11-14 00:43:58 UTC] COMPLETED CELL musique | ircot_controlled | bm25 (13/18) in 430.2s (7.17m).
+[2026-11-14 00:43:58 UTC] --- STARTING CELL musique | ircot_controlled | minilm (14/18) ---
+[2026-11-14 00:55:03 UTC] COMPLETED CELL musique | ircot_controlled | minilm (14/18) in 664.3s (11.07m).
+[2026-11-14 00:55:03 UTC] --- STARTING CELL musique | ircot_controlled | bge (15/18) ---
+[2026-11-14 01:37:51 UTC] COMPLETED CELL musique | ircot_controlled | bge (15/18) in 2568.0s (42.80m).
+[2026-11-14 01:37:51 UTC] --- STARTING CELL musique | erag_adaptive | bm25 (16/18) ---
+[2026-11-14 01:56:26 UTC] Starting Phase 9 Sequential Benchmark Execution (18 cells, N=400 per cell)
+[2026-11-14 01:56:26 UTC] Verifying Phase 8 code freeze manifest...
+[2026-11-14 01:56:26 UTC] Freeze verified successfully. Working tree is 100% compliant.
+[2026-11-14 01:56:26 UTC] SKIPPING cell hotpotqa | ircot_controlled | bm25 (1/18): Already completed with 400 records.
+[2026-11-14 01:56:26 UTC] SKIPPING cell hotpotqa | ircot_controlled | minilm (2/18): Already completed with 400 records.
+[2026-11-14 01:56:26 UTC] SKIPPING cell hotpotqa | ircot_controlled | bge (3/18): Already completed with 400 records.
+[2026-11-14 01:56:26 UTC] SKIPPING cell hotpotqa | erag_adaptive | bm25 (4/18): Already completed with 400 records.
+[2026-11-14 01:56:26 UTC] SKIPPING cell hotpotqa | erag_adaptive | minilm (5/18): Already completed with 400 records.
+[2026-11-14 01:56:26 UTC] SKIPPING cell hotpotqa | erag_adaptive | bge (6/18): Already completed with 400 records.
+[2026-11-14 01:56:26 UTC] SKIPPING cell 2wikimultihopqa | ircot_controlled | bm25 (7/18): Already completed with 400 records.
+[2026-11-14 01:56:26 UTC] SKIPPING cell 2wikimultihopqa | ircot_controlled | minilm (8/18): Already completed with 400 records.
+[2026-11-14 01:56:26 UTC] SKIPPING cell 2wikimultihopqa | ircot_controlled | bge (9/18): Already completed with 400 records.
+[2026-11-14 01:56:26 UTC] SKIPPING cell 2wikimultihopqa | erag_adaptive | bm25 (10/18): Already completed with 400 records.
+[2026-11-14 01:56:26 UTC] SKIPPING cell 2wikimultihopqa | erag_adaptive | minilm (11/18): Already completed with 400 records.
+[2026-11-14 01:56:26 UTC] SKIPPING cell 2wikimultihopqa | erag_adaptive | bge (12/18): Already completed with 400 records.
+[2026-11-14 01:56:26 UTC] SKIPPING cell musique | ircot_controlled | bm25 (13/18): Already completed with 400 records.
+[2026-11-14 01:56:26 UTC] SKIPPING cell musique | ircot_controlled | minilm (14/18): Already completed with 400 records.
+[2026-11-14 01:56:26 UTC] SKIPPING cell musique | ircot_controlled | bge (15/18): Already completed with 400 records.
+[2026-11-14 01:56:26 UTC] --- STARTING CELL musique | erag_adaptive | bm25 (16/18) ---
+[2026-11-14 03:07:05 UTC] COMPLETED CELL musique | erag_adaptive | bm25 (16/18) in 4239.1s (70.65m).
+[2026-11-14 03:07:05 UTC] --- STARTING CELL musique | erag_adaptive | minilm (17/18) ---
+[2026-11-14 11:07:50 UTC] Starting Phase 9 Sequential Benchmark Execution (18 cells, N=400 per cell)
+[2026-11-14 11:07:50 UTC] Verifying Phase 8 code freeze manifest...
+[2026-11-14 11:07:51 UTC] Freeze verified successfully. Working tree is 100% compliant.
+[2026-11-14 11:07:51 UTC] SKIPPING cell hotpotqa | ircot_controlled | bm25 (1/18): Already completed with 400 records.
+[2026-11-14 11:07:51 UTC] SKIPPING cell hotpotqa | ircot_controlled | minilm (2/18): Already completed with 400 records.
+[2026-11-14 11:07:51 UTC] SKIPPING cell hotpotqa | ircot_controlled | bge (3/18): Already completed with 400 records.
+[2026-11-14 11:07:51 UTC] SKIPPING cell hotpotqa | erag_adaptive | bm25 (4/18): Already completed with 400 records.
+[2026-11-14 11:07:51 UTC] SKIPPING cell hotpotqa | erag_adaptive | minilm (5/18): Already completed with 400 records.
+[2026-11-14 11:07:51 UTC] SKIPPING cell hotpotqa | erag_adaptive | bge (6/18): Already completed with 400 records.
+[2026-11-14 11:07:51 UTC] SKIPPING cell 2wikimultihopqa | ircot_controlled | bm25 (7/18): Already completed with 400 records.
+[2026-11-14 11:07:51 UTC] SKIPPING cell 2wikimultihopqa | ircot_controlled | minilm (8/18): Already completed with 400 records.
+[2026-11-14 11:07:51 UTC] SKIPPING cell 2wikimultihopqa | ircot_controlled | bge (9/18): Already completed with 400 records.
+[2026-11-14 11:07:51 UTC] SKIPPING cell 2wikimultihopqa | erag_adaptive | bm25 (10/18): Already completed with 400 records.
+[2026-11-14 11:07:51 UTC] SKIPPING cell 2wikimultihopqa | erag_adaptive | minilm (11/18): Already completed with 400 records.
+[2026-11-14 11:07:51 UTC] SKIPPING cell 2wikimultihopqa | erag_adaptive | bge (12/18): Already completed with 400 records.
+[2026-11-14 11:07:51 UTC] SKIPPING cell musique | ircot_controlled | bm25 (13/18): Already completed with 400 records.
+[2026-11-14 11:07:51 UTC] SKIPPING cell musique | ircot_controlled | minilm (14/18): Already completed with 400 records.
+[2026-11-14 11:07:51 UTC] SKIPPING cell musique | ircot_controlled | bge (15/18): Already completed with 400 records.
+[2026-11-14 11:07:51 UTC] SKIPPING cell musique | erag_adaptive | bm25 (16/18): Already completed with 400 records.
+[2026-11-14 11:07:51 UTC] --- STARTING CELL musique | erag_adaptive | minilm (17/18) ---
+[2026-11-14 11:56:33 UTC] Starting Phase 9 Sequential Benchmark Execution (18 cells, N=400 per cell)
+[2026-11-14 11:56:33 UTC] Verifying Phase 8 code freeze manifest...
+[2026-11-14 11:56:33 UTC] Freeze verified successfully. Working tree is 100% compliant.
+[2026-11-14 11:56:33 UTC] SKIPPING cell hotpotqa | ircot_controlled | bm25 (1/18): Already completed with 400 records.
+[2026-11-14 11:56:33 UTC] SKIPPING cell hotpotqa | ircot_controlled | minilm (2/18): Already completed with 400 records.
+[2026-11-14 11:56:33 UTC] SKIPPING cell hotpotqa | ircot_controlled | bge (3/18): Already completed with 400 records.
+[2026-11-14 11:56:33 UTC] SKIPPING cell hotpotqa | erag_adaptive | bm25 (4/18): Already completed with 400 records.
+[2026-11-14 11:56:33 UTC] SKIPPING cell hotpotqa | erag_adaptive | minilm (5/18): Already completed with 400 records.
+[2026-11-14 11:56:33 UTC] SKIPPING cell hotpotqa | erag_adaptive | bge (6/18): Already completed with 400 records.
+[2026-11-14 11:56:33 UTC] SKIPPING cell 2wikimultihopqa | ircot_controlled | bm25 (7/18): Already completed with 400 records.
+[2026-11-14 11:56:33 UTC] SKIPPING cell 2wikimultihopqa | ircot_controlled | minilm (8/18): Already completed with 400 records.
+[2026-11-14 11:56:33 UTC] SKIPPING cell 2wikimultihopqa | ircot_controlled | bge (9/18): Already completed with 400 records.
+[2026-11-14 11:56:33 UTC] SKIPPING cell 2wikimultihopqa | erag_adaptive | bm25 (10/18): Already completed with 400 records.
+[2026-11-14 11:56:33 UTC] SKIPPING cell 2wikimultihopqa | erag_adaptive | minilm (11/18): Already completed with 400 records.
+[2026-11-14 11:56:34 UTC] SKIPPING cell 2wikimultihopqa | erag_adaptive | bge (12/18): Already completed with 400 records.
+[2026-11-14 11:56:34 UTC] SKIPPING cell musique | ircot_controlled | bm25 (13/18): Already completed with 400 records.
+[2026-11-14 11:56:34 UTC] SKIPPING cell musique | ircot_controlled | minilm (14/18): Already completed with 400 records.
+[2026-11-14 11:56:34 UTC] SKIPPING cell musique | ircot_controlled | bge (15/18): Already completed with 400 records.
+[2026-11-14 11:56:34 UTC] SKIPPING cell musique | erag_adaptive | bm25 (16/18): Already completed with 400 records.
+[2026-11-14 11:56:34 UTC] --- STARTING CELL musique | erag_adaptive | minilm (17/18) ---
+[2026-11-14 12:56:02 UTC] COMPLETED CELL musique | erag_adaptive | minilm (17/18) in 3568.6s (59.48m).
+[2026-11-14 12:56:02 UTC] --- STARTING CELL musique | erag_adaptive | bge (18/18) ---
+[2026-11-30 05:29:28 UTC] Starting Phase 9 Sequential Benchmark Execution (18 cells, N=400 per cell)
+[2026-11-30 05:29:28 UTC] Verifying Phase 8 code freeze manifest...
+[2026-11-30 05:29:29 UTC] Freeze verified successfully. Working tree is 100% compliant.
+[2026-11-30 05:29:29 UTC] SKIPPING cell hotpotqa | ircot_controlled | bm25 (1/18): Already completed with 400 records.
+[2026-11-30 05:29:29 UTC] SKIPPING cell hotpotqa | ircot_controlled | minilm (2/18): Already completed with 400 records.
+[2026-11-30 05:29:29 UTC] SKIPPING cell hotpotqa | ircot_controlled | bge (3/18): Already completed with 400 records.
+[2026-11-30 05:29:29 UTC] SKIPPING cell hotpotqa | erag_adaptive | bm25 (4/18): Already completed with 400 records.
+[2026-11-30 05:29:29 UTC] SKIPPING cell hotpotqa | erag_adaptive | minilm (5/18): Already completed with 400 records.
+[2026-11-30 05:29:29 UTC] SKIPPING cell hotpotqa | erag_adaptive | bge (6/18): Already completed with 400 records.
+[2026-11-30 05:29:29 UTC] SKIPPING cell 2wikimultihopqa | ircot_controlled | bm25 (7/18): Already completed with 400 records.
+[2026-11-30 05:29:29 UTC] SKIPPING cell 2wikimultihopqa | ircot_controlled | minilm (8/18): Already completed with 400 records.
+[2026-11-30 05:29:29 UTC] SKIPPING cell 2wikimultihopqa | ircot_controlled | bge (9/18): Already completed with 400 records.
+[2026-11-30 05:29:30 UTC] SKIPPING cell 2wikimultihopqa | erag_adaptive | bm25 (10/18): Already completed with 400 records.
+[2026-11-30 05:29:30 UTC] SKIPPING cell 2wikimultihopqa | erag_adaptive | minilm (11/18): Already completed with 400 records.
+[2026-11-30 05:29:30 UTC] SKIPPING cell 2wikimultihopqa | erag_adaptive | bge (12/18): Already completed with 400 records.
+[2026-11-30 05:29:30 UTC] SKIPPING cell musique | ircot_controlled | bm25 (13/18): Already completed with 400 records.
+[2026-11-30 05:29:30 UTC] SKIPPING cell musique | ircot_controlled | minilm (14/18): Already completed with 400 records.
+[2026-11-30 05:29:30 UTC] SKIPPING cell musique | ircot_controlled | bge (15/18): Already completed with 400 records.
+[2026-11-30 05:29:30 UTC] SKIPPING cell musique | erag_adaptive | bm25 (16/18): Already completed with 400 records.
+[2026-11-30 05:29:30 UTC] SKIPPING cell musique | erag_adaptive | minilm (17/18): Already completed with 400 records.
+[2026-11-30 05:29:30 UTC] --- STARTING CELL musique | erag_adaptive | bge (18/18) ---
+[2026-11-30 05:30:51 UTC] Starting Phase 9 Sequential Benchmark Execution (18 cells, N=400 per cell)
+[2026-11-30 05:30:51 UTC] Verifying Phase 8 code freeze manifest...
+[2026-11-30 05:30:51 UTC] Freeze verified successfully. Working tree is 100% compliant.
+[2026-11-30 05:30:51 UTC] SKIPPING cell hotpotqa | ircot_controlled | bm25 (1/18): Already completed with 400 records.
+[2026-11-30 05:30:51 UTC] SKIPPING cell hotpotqa | ircot_controlled | minilm (2/18): Already completed with 400 records.
+[2026-11-30 05:30:51 UTC] SKIPPING cell hotpotqa | ircot_controlled | bge (3/18): Already completed with 400 records.
+[2026-11-30 05:30:51 UTC] SKIPPING cell hotpotqa | erag_adaptive | bm25 (4/18): Already completed with 400 records.
+[2026-11-30 05:30:51 UTC] SKIPPING cell hotpotqa | erag_adaptive | minilm (5/18): Already completed with 400 records.
+[2026-11-30 05:30:51 UTC] SKIPPING cell hotpotqa | erag_adaptive | bge (6/18): Already completed with 400 records.
+[2026-11-30 05:30:51 UTC] SKIPPING cell 2wikimultihopqa | ircot_controlled | bm25 (7/18): Already completed with 400 records.
+[2026-11-30 05:30:51 UTC] SKIPPING cell 2wikimultihopqa | ircot_controlled | minilm (8/18): Already completed with 400 records.
+[2026-11-30 05:30:51 UTC] SKIPPING cell 2wikimultihopqa | ircot_controlled | bge (9/18): Already completed with 400 records.
+[2026-11-30 05:30:51 UTC] SKIPPING cell 2wikimultihopqa | erag_adaptive | bm25 (10/18): Already completed with 400 records.
+[2026-11-30 05:30:51 UTC] SKIPPING cell 2wikimultihopqa | erag_adaptive | minilm (11/18): Already completed with 400 records.
+[2026-11-30 05:30:51 UTC] SKIPPING cell 2wikimultihopqa | erag_adaptive | bge (12/18): Already completed with 400 records.
+[2026-11-30 05:30:51 UTC] SKIPPING cell musique | ircot_controlled | bm25 (13/18): Already completed with 400 records.
+[2026-11-30 05:30:51 UTC] SKIPPING cell musique | ircot_controlled | minilm (14/18): Already completed with 400 records.
+[2026-11-30 05:30:51 UTC] SKIPPING cell musique | ircot_controlled | bge (15/18): Already completed with 400 records.
+[2026-11-30 05:30:51 UTC] SKIPPING cell musique | erag_adaptive | bm25 (16/18): Already completed with 400 records.
+[2026-11-30 05:30:51 UTC] --- STARTING CELL musique | erag_adaptive | minilm (17/18) ---
+[2026-11-30 05:52:43 UTC] Starting Phase 9 Sequential Benchmark Execution (18 cells, N=400 per cell)
+[2026-11-30 05:52:43 UTC] Verifying Phase 8 code freeze manifest...
+[2026-11-30 05:52:43 UTC] Freeze verified successfully. Working tree is 100% compliant.
+[2026-11-30 05:52:43 UTC] SKIPPING cell hotpotqa | ircot_controlled | bm25 (1/18): Already completed with 400 records.
+[2026-11-30 05:52:43 UTC] SKIPPING cell hotpotqa | ircot_controlled | minilm (2/18): Already completed with 400 records.
+[2026-11-30 05:52:43 UTC] SKIPPING cell hotpotqa | ircot_controlled | bge (3/18): Already completed with 400 records.
+[2026-11-30 05:52:43 UTC] SKIPPING cell hotpotqa | erag_adaptive | bm25 (4/18): Already completed with 400 records.
+[2026-11-30 05:52:43 UTC] SKIPPING cell hotpotqa | erag_adaptive | minilm (5/18): Already completed with 400 records.
+[2026-11-30 05:52:43 UTC] SKIPPING cell hotpotqa | erag_adaptive | bge (6/18): Already completed with 400 records.
+[2026-11-30 05:52:43 UTC] SKIPPING cell 2wikimultihopqa | ircot_controlled | bm25 (7/18): Already completed with 400 records.
+[2026-11-30 05:52:43 UTC] SKIPPING cell 2wikimultihopqa | ircot_controlled | minilm (8/18): Already completed with 400 records.
+[2026-11-30 05:52:43 UTC] SKIPPING cell 2wikimultihopqa | ircot_controlled | bge (9/18): Already completed with 400 records.
+[2026-11-30 05:52:43 UTC] SKIPPING cell 2wikimultihopqa | erag_adaptive | bm25 (10/18): Already completed with 400 records.
+[2026-11-30 05:52:43 UTC] SKIPPING cell 2wikimultihopqa | erag_adaptive | minilm (11/18): Already completed with 400 records.
+[2026-11-30 05:52:43 UTC] SKIPPING cell 2wikimultihopqa | erag_adaptive | bge (12/18): Already completed with 400 records.
+[2026-11-30 05:52:43 UTC] SKIPPING cell musique | ircot_controlled | bm25 (13/18): Already completed with 400 records.
+[2026-11-30 05:52:43 UTC] SKIPPING cell musique | ircot_controlled | minilm (14/18): Already completed with 400 records.
+[2026-11-30 05:52:43 UTC] SKIPPING cell musique | ircot_controlled | bge (15/18): Already completed with 400 records.
+[2026-11-30 05:52:43 UTC] SKIPPING cell musique | erag_adaptive | bm25 (16/18): Already completed with 400 records.
+[2026-11-30 05:52:43 UTC] --- STARTING CELL musique | erag_adaptive | minilm (17/18) ---
+[2026-11-30 07:41:36 UTC] Starting Phase 9 Sequential Benchmark Execution (18 cells, N=400 per cell)
+[2026-11-30 07:41:36 UTC] Verifying Phase 8 code freeze manifest...
+[2026-11-30 07:41:37 UTC] Freeze verified successfully. Working tree is 100% compliant.
+[2026-11-30 07:41:37 UTC] SKIPPING cell hotpotqa | ircot_controlled | bm25 (1/18): Already completed with 400 records.
+[2026-11-30 07:41:37 UTC] SKIPPING cell hotpotqa | ircot_controlled | minilm (2/18): Already completed with 400 records.
+[2026-11-30 07:41:37 UTC] SKIPPING cell hotpotqa | ircot_controlled | bge (3/18): Already completed with 400 records.
+[2026-11-30 07:41:37 UTC] SKIPPING cell hotpotqa | erag_adaptive | bm25 (4/18): Already completed with 400 records.
+[2026-11-30 07:41:37 UTC] SKIPPING cell hotpotqa | erag_adaptive | minilm (5/18): Already completed with 400 records.
+[2026-11-30 07:41:37 UTC] SKIPPING cell hotpotqa | erag_adaptive | bge (6/18): Already completed with 400 records.
+[2026-11-30 07:41:37 UTC] SKIPPING cell 2wikimultihopqa | ircot_controlled | bm25 (7/18): Already completed with 400 records.
+[2026-11-30 07:41:37 UTC] SKIPPING cell 2wikimultihopqa | ircot_controlled | minilm (8/18): Already completed with 400 records.
+[2026-11-30 07:41:37 UTC] SKIPPING cell 2wikimultihopqa | ircot_controlled | bge (9/18): Already completed with 400 records.
+[2026-11-30 07:41:37 UTC] SKIPPING cell 2wikimultihopqa | erag_adaptive | bm25 (10/18): Already completed with 400 records.
+[2026-11-30 07:41:37 UTC] SKIPPING cell 2wikimultihopqa | erag_adaptive | minilm (11/18): Already completed with 400 records.
+[2026-11-30 07:41:37 UTC] SKIPPING cell 2wikimultihopqa | erag_adaptive | bge (12/18): Already completed with 400 records.
+[2026-11-30 07:41:37 UTC] SKIPPING cell musique | ircot_controlled | bm25 (13/18): Already completed with 400 records.
+[2026-11-30 07:41:37 UTC] SKIPPING cell musique | ircot_controlled | minilm (14/18): Already completed with 400 records.
+[2026-11-30 07:41:37 UTC] SKIPPING cell musique | ircot_controlled | bge (15/18): Already completed with 400 records.
+[2026-11-30 07:41:37 UTC] SKIPPING cell musique | erag_adaptive | bm25 (16/18): Already completed with 400 records.
+[2026-11-30 07:41:37 UTC] --- STARTING CELL musique | erag_adaptive | minilm (17/18) ---
+[2026-11-30 07:51:22 UTC] COMPLETED CELL musique | erag_adaptive | minilm (17/18) in 585.4s (9.76m).
+[2026-11-30 07:51:22 UTC] --- STARTING CELL musique | erag_adaptive | bge (18/18) ---
+[2026-11-30 09:42:43 UTC] COMPLETED CELL musique | erag_adaptive | bge (18/18) in 6680.7s (111.34m).
+[2026-11-30 09:42:43 UTC] ALL 18 BENCHMARK CELLS COMPLETED SUCCESSFULLY!

@@ -106,3 +106,8 @@ $RECYCLE.BIN/
 # 11. Scratch Workspaces & Agent Artifacts
 scratch/
 .gemini/
+
+# 12. Intermediate Dev Runs, Experiment Caches & Bulky Raw Prediction Traces
+research/experiments/erag_adaptive/_caches/
+research/experiments/erag_adaptive/dev_*/
+research/experiments/erag_adaptive/phase9_test_frozen/**/predictions.jsonl

@@ -1,0 +1,254 @@
+{
+  "freeze_timestamp": "2026-11-13T14:27:55.284175+00:00",
+  "phase": "Phase 8 Code & Configuration Freeze",
+  "git_base_commit": "d34002812dc95b634e211f24f412c9e623693b03",
+  "status": "FROZEN_FOR_PHASE_9_TESTING",
+  "num_files": 46,
+  "files": {
+    "configs/adaptive.yaml": {
+      "size_bytes": 1646,
+      "sha256": "092ad2a5d19d8266b4c0d5d7940eb8b3df8fad3dac768845014e5abd47397f2f"
+    },
+    "data/manifests/2wikimultihopqa/dev.jsonl": {
+      "size_bytes": 446759,
+      "sha256": "bb94f79c086e4677ebc9d28745fd9e11c646bffe13f65b6b99a0705ee50a6e92"
+    },
+    "data/manifests/2wikimultihopqa/test.jsonl": {
+      "size_bytes": 1798035,
+      "sha256": "d9868553d93f48f8c065ccc1ab3317516131d1c01d12c5f03c7e57ae5c8c6b12"
+    },
+    "data/manifests/debug.jsonl": {
+      "size_bytes": 347614,
+      "sha256": "e5d9a28cac7a76a8bc902da34ee77daf8db1a6ae8c2e57f1de07e977f4ade2e9"
+    },
+    "data/manifests/dev.jsonl": {
+      "size_bytes": 655078,
+      "sha256": "f3b64102ab02c74af51304f078232dc0886943e3e998d59cb2a54dac97217c78"
+    },
+    "data/manifests/manifest.json": {
+      "size_bytes": 849,
+      "sha256": "2d551f34f1d72d5e5c1dfc9208a52a096b6830427674185d0a8cee1d729e7522"
+    },
+    "data/manifests/musique/dev.jsonl": {
+      "size_bytes": 1229616,
+      "sha256": "ea0d4d9a035919aa4d9b3af7e65d97ab14fe367867738e18f273805358a20121"
+    },
+    "data/manifests/musique/test.jsonl": {
+      "size_bytes": 5053005,
+      "sha256": "0dec907f03a60ffdff4f53b7197fa73ed870c4bf21f6dd70f0979461d60ef9f3"
+    },
+    "data/manifests/test.jsonl": {
+      "size_bytes": 2554655,
+      "sha256": "891fd4c16d4b9c5f2023a8f0839f5ae9025a6d6170e1a4c2d25a7ee76e692f2e"
+    },
+    "research/datasets/manifest.json": {
+      "size_bytes": 7313,
+      "sha256": "5cda7c8052395a4d96826fec56afb39911330c440d164335b3e1ea1fac6346d2"
+    },
+    "scripts/build_dataset_manifests.py": {
+      "size_bytes": 13874,
+      "sha256": "a42985a1841b869a4ef28799be25169ace6bcf9d7417009a353c877ac8fa279a"
+    },
+    "scripts/run_adaptive_benchmark.py": {
+      "size_bytes": 18867,
+      "sha256": "5a3414ab463a8afe31f37ff1c5c633b2ca1ddca93a4550a96dba56c22da1db82"
+    },
+    "src/adaptive/__init__.py": {
+      "size_bytes": 1353,
+      "sha256": "9214e0592b909c7b62af9face4b70c4fa628a806a6320e1de34526fa623f42bd"
+    },
+    "src/adaptive/answer.py": {
+      "size_bytes": 5079,
+      "sha256": "6f6f80c90b1418c34cdc0c6717ce47106a12105ca1a337de5086351b25922b8c"
+    },
+    "src/adaptive/budget.py": {
+      "size_bytes": 25993,
+      "sha256": "12f9003a754c1452aed450f2ae6504a176c7351d55cab3dd0abc8f9970f4ce1b"
+    },
+    "src/adaptive/datasets.py": {
+      "size_bytes": 15080,
+      "sha256": "4a47dd34e98c6fca6ac9e1df9f0e1310a8fe2e950fd8f2b35938110caf4e4f3a"
+    },
+    "src/adaptive/engine.py": {
+      "size_bytes": 41297,
+      "sha256": "b2c60ec58b87795acf807007f109171f67f99cdeb2a9bc1148541f05af318ead"
+    },
+    "src/adaptive/evidence.py": {
+      "size_bytes": 22093,
+      "sha256": "ed987b3b639689051c1e7ffc0067cd3112212b1ed0e5a11fef8934447b00f80b"
+    },
+    "src/adaptive/graph.py": {
+      "size_bytes": 15209,
+      "sha256": "6fa10d1d913001c8a34372c21c692b091c4ec46ddee821dba948598f2c97154a"
+    },
+    "src/adaptive/ircot_controlled.py": {
+      "size_bytes": 9858,
+      "sha256": "ac61f57931f3706097d5d451b03da415882ca94856dcb743cba9bcf2787d15cc"
+    },
+    "src/adaptive/query_analyzer.py": {
+      "size_bytes": 6542,
+      "sha256": "429a2986e1848d37f8cf925eb5dc5975e4624467180d2ca54757b27dd0b4a552"
+    },
+    "src/adaptive/reasoning_controller.py": {
+      "size_bytes": 14080,
+      "sha256": "d55947c57b19f8c5bd0f81d1c339d15e54554c2ff51f899b62a900a082232ad3"
+    },
+    "src/adaptive/retrieval_controller.py": {
+      "size_bytes": 6421,
+      "sha256": "83b573d7acf1cb43bde880db62e8e1e72f717dc12e6b8fe3be42bb6edefa7d5e"
+    },
+    "tests/test_adaptive_architecture.py": {
+      "size_bytes": 11385,
+      "sha256": "d609922d239cfb5a80fa338f46d81e1e597dd8209127c06a4e25e8279b3f3116"
+    },
+    "tests/test_adaptive_budget_manager.py": {
+      "size_bytes": 6427,
+      "sha256": "d012411a9ae9567d91b1642fb9c443024f1f87294d697b5b853edfcb9d3bcc5b"
+    },
+    "tests/test_adaptive_reasoning.py": {
+      "size_bytes": 35882,
+      "sha256": "276ee7316d694e4bae55aa1b563e7e97f91711d84e4ac67cf99027f563af4c41"
+    },
+    "tests/test_batch1_characterization.py": {
+      "size_bytes": 24212,
+      "sha256": "f88bac240dfde76841e285f5490c20ad820b3b0c356b7dba7359297808b5ae55"
+    },
+    "tests/test_batch2a_dedup_and_telemetry.py": {
+      "size_bytes": 20480,
+      "sha256": "bcceea38feb19c329fc05b351223f85deb8eec674db165cf5b9893d24d4ed1fa"
+    },
+    "tests/test_cache.py": {
+      "size_bytes": 1144,
+      "sha256": "2f12c2ed5e2643ef1f80655029695f633a362d77cb99e8ea88b2e394ec173eb9"
+    },
+    "tests/test_claims.py": {
+      "size_bytes": 2269,
+      "sha256": "766b8a7ebe8cc2bba22a6a5cbc18df7cff69486601030d87cc8491f80c30aaf2"
+    },
+    "tests/test_config.py": {
+      "size_bytes": 1266,
+      "sha256": "641aa73c8093304c8c42dd93a415d399dcdae807c60c97e693dd262fed185daa"
+    },
+    "tests/test_conflict_policy.py": {
+      "size_bytes": 18502,
+      "sha256": "7b5366be7749e16a8e27b0d3ea11d36f15a9525a1baf976201290c0a7111cf0d"
+    },
+    "tests/test_dataset_adapters.py": {
+      "size_bytes": 7151,
+      "sha256": "12aa72ce170b8f2e5b71426a2f6083eb3734ab482f224a7781b5573e4e2ab937"
+    },
+    "tests/test_erag.py": {
+      "size_bytes": 3049,
+      "sha256": "e7965e75f6d0fd39dc8e5bd2067fbc05e6fd11865ebb3888d15c4124f890ba4d"
+    },
+    "tests/test_graph.py": {
+      "size_bytes": 2467,
+      "sha256": "71785530d3453c25969baf063da5de3262ed3b84f7c81192bc34eaaf47f54599"
+    },
+    "tests/test_ircot.py": {
+      "size_bytes": 1771,
+      "sha256": "0914a730ea4874a643b538b95a8025298310418f1e9e199b69af6ac77545bb73"
+    },
+    "tests/test_ircot_controlled.py": {
+      "size_bytes": 4976,
+      "sha256": "cbb055d89bec5334aa81e0669dde4239f1ea478f9472bb539a9ededcff76ff4b"
+    },
+    "tests/test_memory.py": {
+      "size_bytes": 4633,
+      "sha256": "56eff34e6d894c13b2456af6611afd6275f1dad0eb4d4ff60262b0b323be9678"
+    },
+    "tests/test_metrics.py": {
+      "size_bytes": 3635,
+      "sha256": "9c4515198f8743294494e350d12c55469160d6909b19c4f4fe73a163edc7d8a1"
+    },
+    "tests/test_missing_dependency.py": {
+      "size_bytes": 14264,
+      "sha256": "3020cdd5d38d207fdf5ea59fbf1b03e60e17b0034bd30536661452a5c40fd9f3"
+    },
+    "tests/test_nli.py": {
+      "size_bytes": 1993,
+      "sha256": "311ca3de06945472c9baa3e4b11a63067ec46ff9d6f65c088a0f9c5a3b7c4640"
+    },
+    "tests/test_provenance_and_resume.py": {
+      "size_bytes": 35276,
+      "sha256": "773e55aa21408937b5c8d83cadee2414216f9fffe2013ef9072727c192f25095"
+    },
+    "tests/test_retrieval.py": {
+      "size_bytes": 6653,
+      "sha256": "6d2bff046d267d640d8813d40015c1f78aaf79e00509c1dd70082c239ad5e474"
+    },
+    "tests/test_retry_and_tracker.py": {
+      "size_bytes": 3368,
+      "sha256": "c95ece8f0002189186809dac01c735fc87a6e7d07b35013ca364e8e7a072491f"
+    },
+    "tests/test_smoke_fast_path_safety.py": {
+      "size_bytes": 18263,
+      "sha256": "569f9af92f344e63ce1c0b54a1ca3a19bd7e4b2baf25295e832b647e937945d5"
+    },
+    "tests/test_standard.py": {
+      "size_bytes": 2507,
+      "sha256": "6deb85b847887cf20f8ce76d16d54570ecb66114c7ce30b5bc6d7ce93c519358"
+    }
+  },
+  "frozen_config": {
+    "model": {
+      "provider": "groq",
+      "name": "openai/gpt-oss-20b",
+      "reasoning_effort": "low",
+      "max_tokens": 1024,
+      "prompt_price_per_m_usd": 0.15,
+      "completion_price_per_m_usd": 0.6
+    },
+    "retrieval": {
+      "method": "bm25",
+      "setting": "distractor"
+    },
+    "nli": {
+      "model": "cross-encoder/nli-deberta-v3-base",
+      "window": 2,
+      "batch": 16,
+      "theta_s": 0.5,
+      "theta_c": 0.5,
+      "verification_mode": "safe"
+    },
+    "epistemic": {
+      "w_s": 1.8,
+      "w_c": 2.5,
+      "clip": 6.0,
+      "propagate": true,
+      "theta_fast": 0.8,
+      "theta_gap": 0.6,
+      "theta_abs": 0.4,
+      "theta_contradiction": 0.8
+    },
+    "adaptive_budget": {
+      "min_utility_ratio": 0.15,
+      "min_epistemic_gain": 0.03,
+      "reallocation_confidence_band_low": 0.35,
+      "reallocation_confidence_band_high": 0.8,
+      "cpu_nli_pair_cost_weight": 0.02,
+      "emergency_ceilings": {
+        "max_llm_calls": 12,
+        "max_total_tokens": 16384,
+        "max_api_cost_usd": 0.05,
+        "max_retrieval_ops": 6,
+        "max_reasoning_hops": 4,
+        "max_pool_size": 15,
+        "max_nli_ops": 40,
+        "max_sc_samples": 5,
+        "max_claims": 5,
+        "max_wall_clock_s": 45.0
+      }
+    },
+    "ircot": {
+      "label": "ircot_controlled",
+      "k": 3,
+      "max_steps": 4,
+      "pool_cap": 12,
+      "step_max_tokens": 768,
+      "answer_max_tokens": 1024,
+      "empty_step_retries": 1,
+      "temperature": 0.0
+    }
+  }
+}

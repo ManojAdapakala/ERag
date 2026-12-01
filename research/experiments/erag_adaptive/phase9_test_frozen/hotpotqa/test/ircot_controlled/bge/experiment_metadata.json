@@ -1,0 +1,15 @@
+{
+  "exp_id": "phase9_test_frozen",
+  "timestamp_utc": "2026-11-13T15:33:13.821348+00:00",
+  "git_commit": "d34002812dc95b634e211f24f412c9e623693b03",
+  "config_path": "configs/adaptive.yaml",
+  "config_sha256": "092ad2a5d19d8266b4c0d5d7940eb8b3df8fad3dac768845014e5abd47397f2f",
+  "dataset": "hotpotqa",
+  "split": "test",
+  "split_file": "data/manifests/test.jsonl",
+  "split_sha256": "891fd4c16d4b9c5f2023a8f0839f5ae9025a6d6170e1a4c2d25a7ee76e692f2e",
+  "system": "ircot_controlled",
+  "retriever": "bge",
+  "n_examples": 400,
+  "peak_ram_mb": 1171.81640625
+}

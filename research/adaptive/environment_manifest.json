@@ -1,0 +1,140 @@
+{
+  "timestamp_iso": "2026-11-09T14:00:30+05:30",
+  "hardware": {
+    "cpu": {
+      "model": "Intel(R) Core(TM) i5-1035G1 CPU @ 1.00GHz",
+      "physical_cores": 4,
+      "logical_processors": 8,
+      "architecture": "x64"
+    },
+    "memory": {
+      "total_physical_bytes": 8589934592,
+      "total_physical_gb": 8.0,
+      "total_visible_ram_kb": 8068824,
+      "total_visible_ram_gb": 7.69,
+      "free_physical_ram_kb": 1506264,
+      "free_physical_ram_gb": 1.44,
+      "ram_hardware_configuration": "1x 8GB Kingston DDR4 2667 MT/s SODIMM",
+      "discrepancy_note": "User specification estimated 16 GB RAM; actual audited physical capacity is 8.0 GB RAM (7.69 GB visible, ~1.44 GB free before process launches)."
+    },
+    "gpu": {
+      "has_discrete_gpu": false,
+      "device": "Intel(R) UHD Graphics (Integrated)",
+      "cuda_available": false
+    },
+    "storage": {
+      "d_drive_total_gb": 295.76,
+      "d_drive_free_gb": 290.99,
+      "c_drive_total_gb": 237.22,
+      "c_drive_free_gb": 143.17
+    }
+  },
+  "operating_system": {
+    "caption": "Microsoft Windows 11 Home Single Language",
+    "version": "10.0.22621",
+    "os_architecture": "64-bit"
+  },
+  "python_environment": {
+    "version": "3.14.6",
+    "executable": "D:\\erag\\.venv\\Scripts\\python.exe",
+    "virtualenv_path": "D:\\erag\\.venv",
+    "key_packages": {
+      "torch": "2.15.0",
+      "transformers": "5.22.1",
+      "sentence_transformers": "6.2.0",
+      "faiss_cpu": "1.15.1",
+      "rank_bm25": "0.2.2",
+      "groq": "1.7.0",
+      "numpy": "2.5.4",
+      "scikit_learn": "1.9.1",
+      "scipy": "1.18.1",
+      "pytest": "9.2.0",
+      "mlflow": "3.18.0",
+      "pydantic": "2.14.3"
+    }
+  },
+  "llm_api": {
+    "provider": "groq",
+    "api_key_configured": true,
+    "target_model": "openai/gpt-oss-20b",
+    "model_availability_verified": true,
+    "available_groq_models": [
+      "openai/gpt-oss-20b",
+      "openai/gpt-oss-120b",
+      "openai/gpt-oss-safeguard-20b",
+      "meta-llama/llama-prompt-guard-2-86m",
+      "meta-llama/llama-prompt-guard-2-22m",
+      "qwen/qwen3.8-27b",
+      "qwen/qwen3.6-27b",
+      "whisper-large-v3",
+      "whisper-large-v3-turbo"
+    ],
+    "measured_api_latency_ms": 1106.37,
+    "notes": "openai/gpt-oss-20b generates reasoning tokens that count against max_tokens. Setting max_tokens too low (e.g. 10) results in empty completion text."
+  },
+  "local_model_benchmarks": {
+    "sentence_transformers_minilm_l6_v2": {
+      "load_time_seconds": 2.04,
+      "memory_working_set_delta_mb": 111.5,
+      "index_build_10_paras_ms": 266.15,
+      "query_latency_ms": 11.94,
+      "embedding_dim": 384,
+      "normalization": "L2 normalized",
+      "similarity_metric": "faiss.IndexFlatIP (Cosine equivalent)"
+    },
+    "baai_bge_base_en_v1_5": {
+      "load_time_seconds": 2.67,
+      "memory_working_set_delta_mb": 426.4,
+      "index_build_10_paras_ms": 1488.59,
+      "query_latency_ms": 81.28,
+      "embedding_dim": 768,
+      "normalization": "L2 normalized",
+      "query_prefix": "Represent this sentence for searching relevant passages: ",
+      "similarity_metric": "faiss.IndexFlatIP (Cosine equivalent)"
+    },
+    "rank_bm25_bm25plus": {
+      "load_time_seconds": 0.01,
+      "memory_working_set_delta_mb": 1.2,
+      "index_build_10_paras_ms": 0.45,
+      "query_latency_ms": 0.15,
+      "tokenizer": "lowercase alphanumeric regex (\\w+)",
+      "similarity_metric": "BM25Plus score (Lucene-compatible lower-bound IDF)"
+    },
+    "cross_encoder_nli_deberta_v3_base": {
+      "load_time_seconds": 4.54,
+      "memory_working_set_delta_mb": 825.5,
+      "single_pair_inference_latency_ms": 1190.22,
+      "label_mapping": {
+        "0": "contradiction",
+        "1": "entailment",
+        "2": "neutral"
+      },
+      "cpu_bottleneck_warning": "Cold unmemoized NLI pair inference on CPU is ~1.2s per pair. Sliding window with 12 passages can trigger up to 24-48 pair evaluations without gating."
+    },
+    "peak_working_set_all_models_loaded_mb": 1866.1
+  },
+  "dataset_cache": {
+    "hotpotqa": {
+      "raw_file": "data/raw/hotpot_dev_distractor_v1.json",
+      "raw_file_size_bytes": 61065698,
+      "raw_file_sha256": "e3da074df24e8369009918aa5cdbdd254dadcde4c63f7569d36afd6f2268caa8",
+      "manifest_dir": "data/manifests",
+      "splits": {
+        "debug": { "n": 50, "sha256": "e5d9a28cac7a76a8bc902da34ee77daf8db1a6ae8c2e57f1de07e977f4ade2e9" },
+        "dev": { "n": 100, "sha256": "f3b64102ab02c74af51304f078232dc0886943e3e998d59cb2a54dac97217c78" },
+        "test": { "n": 400, "sha256": "891fd4c16d4b9c5f2023a8f0839f5ae9025a6d6170e1a4c2d25a7ee76e692f2e" }
+      }
+    },
+    "2wikimultihopqa": {
+      "status": "missing",
+      "raw_file": null,
+      "manifest": null
+    },
+    "musique": {
+      "status": "missing",
+      "raw_file": null,
+      "manifest": null
+    }
+  }
+}
+
