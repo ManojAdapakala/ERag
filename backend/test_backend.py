@@ -136,3 +136,22 @@ def test_fastapi_upload_settings_and_qa_flow():
     clr_res = client.delete("/api/documents?clear_history=true")
     assert clr_res.status_code == 200
     assert clr_res.json()["total_docs"] == 0
+
+    # 6. Paste text ingestion endpoint
+    paste_res = client.post(
+        "/api/documents/paste",
+        json={
+            "title": "Lab Experiment Notes",
+            "content": "The prototype reactor reached 420 Kelvin during Cycle 3 in Geneva.",
+            "format": "txt",
+        },
+    )
+    assert paste_res.status_code == 200
+    p_data = paste_res.json()
+    assert p_data["total_docs"] == 1
+    assert p_data["documents"][0]["filename"] == "Lab Experiment Notes.txt"
+    assert p_data["index_ready"] is True
+
+    empty_paste = client.post("/api/documents/paste", json={"content": "   ", "format": "txt"})
+    assert empty_paste.status_code == 400
+    client.delete("/api/documents?clear_history=true")

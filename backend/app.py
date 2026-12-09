@@ -14,6 +14,7 @@ from backend.schemas import (
     AskRequest,
     CorpusStatus,
     EngineSettings,
+    PasteTextRequest,
     SettingsUpdateRequest,
     UploadJobStatus,
 )
@@ -110,6 +111,16 @@ def get_upload_job(job_id: str) -> UploadJobStatus:
 @app.post("/api/documents/load-sample", response_model=CorpusStatus)
 async def load_sample_documents() -> CorpusStatus:
     return await anyio.to_thread.run_sync(service.load_sample_corpus)
+
+
+@app.post("/api/documents/paste", response_model=CorpusStatus)
+async def paste_document(req: PasteTextRequest) -> CorpusStatus:
+    try:
+        return await anyio.to_thread.run_sync(
+            service.ingest_pasted_text, req.title, req.content, req.format
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @app.delete("/api/documents/{doc_id}", response_model=CorpusStatus)

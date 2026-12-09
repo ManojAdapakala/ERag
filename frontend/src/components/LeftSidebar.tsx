@@ -3,6 +3,7 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  ClipboardPaste,
   Database,
   Eye,
   FileCode,
@@ -10,6 +11,7 @@ import {
   FileText,
   FolderOpen,
   Loader2,
+  PlusCircle,
   RotateCcw,
   Settings2,
   Sparkles,
@@ -33,6 +35,11 @@ interface LeftSidebarProps {
   isUploading: boolean;
   isUpdatingSettings: boolean;
   onUploadFiles: (files: File[]) => void;
+  onPasteText: (payload: {
+    title?: string;
+    content: string;
+    format: 'txt' | 'md' | 'json' | 'csv';
+  }) => Promise<boolean>;
   onLoadSample: () => void;
   onDeleteDoc: (docId: string) => void;
   onClearDocs: () => void;
@@ -68,6 +75,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
   isUploading,
   isUpdatingSettings,
   onUploadFiles,
+  onPasteText,
   onLoadSample,
   onDeleteDoc,
   onClearDocs,
@@ -79,7 +87,25 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
 }) => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const [inputMode, setInputMode] = useState<'upload' | 'paste'>('upload');
+  const [pasteTitle, setPasteTitle] = useState('');
+  const [pasteFormat, setPasteFormat] = useState<'txt' | 'md' | 'json' | 'csv'>('txt');
+  const [pasteContent, setPasteContent] = useState('');
   const [settingsOpen, setSettingsOpen] = useState(false);
+
+  const handlePasteSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!pasteContent.trim() || isUploading) return;
+    const ok = await onPasteText({
+      title: pasteTitle.trim() || undefined,
+      content: pasteContent,
+      format: pasteFormat,
+    });
+    if (ok) {
+      setPasteTitle('');
+      setPasteContent('');
+    }
+  };
 
   const handleFiles = (fileList: FileList | null) => {
     if (!fileList || fileList.length === 0) return;
@@ -119,51 +145,136 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
 
       {/* Scrollable Body */}
       <div className="flex-1 overflow-y-auto p-3.5 space-y-4">
-        {/* Upload Dropzone */}
+        {/* Upload Files / Paste Text Switcher */}
         <div>
-          <input
-            ref={fileInputRef}
-            type="file"
-            multiple
-            accept=".pdf,.txt,.md,.markdown,.json,.jsonl,.csv,.tsv,.docx,.html,.htm,.rst,.log"
-            className="hidden"
-            onChange={(e) => {
-              handleFiles(e.target.files);
-              e.target.value = '';
-            }}
-          />
-          <div
-            onDragOver={(e) => {
-              e.preventDefault();
-              setIsDragging(true);
-            }}
-            onDragLeave={() => setIsDragging(false)}
-            onDrop={(e) => {
-              e.preventDefault();
-              setIsDragging(false);
-              handleFiles(e.dataTransfer.files);
-            }}
-            onClick={() => !isUploading && fileInputRef.current?.click()}
-            className={`cursor-pointer rounded-xl border-2 border-dashed p-4 text-center transition-all ${
-              isDragging
-                ? 'border-blue-500 bg-blue-50/90 scale-[1.01]'
-                : 'border-blue-200 bg-blue-50/40 hover:border-blue-400 hover:bg-blue-50/70'
-            } ${isUploading ? 'opacity-70 pointer-events-none' : ''}`}
-          >
-            <div className="mx-auto mb-2 h-9 w-9 rounded-full bg-white border border-blue-100 shadow-xs flex items-center justify-center text-blue-600">
-              {isUploading ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <UploadCloud className="h-4 w-4" />
-              )}
-            </div>
-            <p className="text-xs font-semibold text-slate-800">
-              {isUploading ? 'Processing & Indexing...' : 'Drop files or click to upload'}
-            </p>
-            <p className="mt-1 text-[11px] text-slate-500 leading-relaxed">
-              PDF, DOCX, TXT, MD, JSON, CSV, HTML
-            </p>
+          <div className="grid grid-cols-2 gap-1 rounded-xl bg-blue-50/70 p-1 border border-blue-100 mb-2.5">
+            <button
+              type="button"
+              onClick={() => setInputMode('upload')}
+              className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-semibold transition-colors ${
+                inputMode === 'upload'
+                  ? 'bg-white text-blue-700 shadow-2xs border border-blue-100'
+                  : 'text-slate-600 hover:text-blue-700'
+              }`}
+            >
+              <UploadCloud className="h-3.5 w-3.5" />
+              Upload Files
+            </button>
+            <button
+              type="button"
+              onClick={() => setInputMode('paste')}
+              className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-semibold transition-colors ${
+                inputMode === 'paste'
+                  ? 'bg-white text-blue-700 shadow-2xs border border-blue-100'
+                  : 'text-slate-600 hover:text-blue-700'
+              }`}
+            >
+              <ClipboardPaste className="h-3.5 w-3.5" />
+              Paste Text
+            </button>
           </div>
+
+          {inputMode === 'upload' ? (
+            <>
+              <input
+                ref={fileInputRef}
+                type="file"
+                multiple
+                accept=".pdf,.txt,.md,.markdown,.json,.jsonl,.csv,.tsv,.docx,.html,.htm,.rst,.log"
+                className="hidden"
+                onChange={(e) => {
+                  handleFiles(e.target.files);
+                  e.target.value = '';
+                }}
+              />
+              <div
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setIsDragging(true);
+                }}
+                onDragLeave={() => setIsDragging(false)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setIsDragging(false);
+                  handleFiles(e.dataTransfer.files);
+                }}
+                onClick={() => !isUploading && fileInputRef.current?.click()}
+                className={`cursor-pointer rounded-xl border-2 border-dashed p-4 text-center transition-all ${
+                  isDragging
+                    ? 'border-blue-500 bg-blue-50/90 scale-[1.01]'
+                    : 'border-blue-200 bg-blue-50/40 hover:border-blue-400 hover:bg-blue-50/70'
+                } ${isUploading ? 'opacity-70 pointer-events-none' : ''}`}
+              >
+                <div className="mx-auto mb-2 h-9 w-9 rounded-full bg-white border border-blue-100 shadow-xs flex items-center justify-center text-blue-600">
+                  {isUploading ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <UploadCloud className="h-4 w-4" />
+                  )}
+                </div>
+                <p className="text-xs font-semibold text-slate-800">
+                  {isUploading ? 'Processing & Indexing...' : 'Drop files or click to upload'}
+                </p>
+                <p className="mt-1 text-[11px] text-slate-500 leading-relaxed">
+                  PDF, DOCX, TXT, MD, JSON, CSV, HTML
+                </p>
+              </div>
+            </>
+          ) : (
+            <form
+              onSubmit={handlePasteSubmit}
+              className="rounded-xl border border-blue-200 bg-blue-50/30 p-3 space-y-2"
+            >
+              <div className="flex items-center gap-1.5">
+                <input
+                  type="text"
+                  value={pasteTitle}
+                  disabled={isUploading}
+                  onChange={(e) => setPasteTitle(e.target.value)}
+                  placeholder="Optional title (e.g. Paper Notes)"
+                  className="flex-1 min-w-0 rounded-lg border border-blue-200 bg-white px-2.5 py-1.5 text-xs text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none"
+                />
+                <select
+                  value={pasteFormat}
+                  disabled={isUploading}
+                  onChange={(e) => setPasteFormat(e.target.value as 'txt' | 'md' | 'json' | 'csv')}
+                  className="rounded-lg border border-blue-200 bg-white px-2 py-1.5 text-xs font-medium text-slate-700 focus:border-blue-500 focus:outline-none"
+                >
+                  <option value="txt">Text</option>
+                  <option value="md">Markdown</option>
+                  <option value="json">JSON</option>
+                  <option value="csv">CSV</option>
+                </select>
+              </div>
+              <textarea
+                rows={5}
+                value={pasteContent}
+                disabled={isUploading}
+                onChange={(e) => setPasteContent(e.target.value)}
+                placeholder="Paste or type your text content here..."
+                className="w-full rounded-lg border border-blue-200 bg-white px-2.5 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none resize-y"
+              />
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] text-slate-500">
+                  {pasteContent.trim()
+                    ? `${pasteContent.trim().split(/\s+/).length} words`
+                    : 'Ready for text'}
+                </span>
+                <button
+                  type="submit"
+                  disabled={isUploading || !pasteContent.trim()}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed transition-colors"
+                >
+                  {isUploading ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <PlusCircle className="h-3.5 w-3.5" />
+                  )}
+                  Add & Index Text
+                </button>
+              </div>
+            </form>
+          )}
 
           {/* Sample Corpus Quick Load */}
           <button

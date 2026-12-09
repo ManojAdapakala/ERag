@@ -18,6 +18,7 @@ import {
   fetchQAHistory,
   fetchUploadJob,
   loadSampleCorpus,
+  pasteDocumentText,
   resetSettings,
   updateSettings,
   uploadFilesWithProgress,
@@ -205,6 +206,40 @@ export function App() {
       });
     } catch (err) {
       setBannerError(err instanceof Error ? err.message : 'Failed to load sample corpus.');
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+  const handlePasteText = async (payload: {
+    title?: string;
+    content: string;
+    format: 'txt' | 'md' | 'json' | 'csv';
+  }): Promise<boolean> => {
+    setBannerError(null);
+    setIsUploading(true);
+    try {
+      const updated = await pasteDocumentText(payload);
+      setCorpus(updated);
+      const latestDoc = updated.documents[updated.documents.length - 1];
+      setUploadJob({
+        job_id: `paste_${Date.now()}`,
+        stage: 'completed',
+        percent: 100,
+        current_file: latestDoc?.filename || null,
+        processed_files: 1,
+        total_files: 1,
+        chunks_created: latestDoc?.chunk_count || updated.total_chunks,
+        message: `Indexed pasted text (${latestDoc?.filename || 'text'}) into ${latestDoc?.chunk_count || 1} chunk(s).`,
+        done: true,
+        error: null,
+        added_documents: latestDoc ? [latestDoc] : [],
+        corpus: updated,
+      });
+      return true;
+    } catch (err) {
+      setBannerError(err instanceof Error ? err.message : 'Failed to index pasted text.');
+      return false;
     } finally {
       setIsUploading(false);
     }
@@ -416,6 +451,7 @@ export function App() {
             isUploading={isUploading}
             isUpdatingSettings={isUpdatingSettings}
             onUploadFiles={handleUploadFiles}
+            onPasteText={handlePasteText}
             onLoadSample={handleLoadSample}
             onDeleteDoc={handleDeleteDoc}
             onClearDocs={handleClearDocs}

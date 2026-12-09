@@ -4,6 +4,7 @@ import copy
 from datetime import datetime, timezone
 import os
 from pathlib import Path
+import re
 import threading
 import time
 from typing import Any, Dict, List, Optional, Tuple
@@ -349,6 +350,46 @@ class ERAGWebService:
                 doc = ingest_document(fname, text.encode("utf-8"), uploaded_at=now_iso)
                 self.documents[doc.doc_id] = doc
                 self.doc_order.append(doc.doc_id)
+            self._rebuild_index()
+            return self.get_corpus_status()
+
+    def ingest_pasted_text(
+        self,
+        title: Optional[str],
+        content: str,
+        fmt: str = "txt",
+    ) -> CorpusStatus:
+        """Ingest copy-pasted text through the same cleaning, chunking, and indexing pipeline."""
+        clean_content = content.strip()
+        if not clean_content:
+            raise ValueError("Pasted text cannot be empty.")
+
+        ext = fmt.lower().strip().lstrip(".")
+        if ext not in ("txt", "md", "json", "csv"):
+            raise ValueError("Format must be one of: txt, md, json, csv.")
+
+        raw_title = (title or "").strip()
+        if raw_title:
+            safe_stem = re.sub(r'[<>:"/\\|?*]+', "_", raw_title).strip(" ._")
+            if safe_stem.lower().endswith(f".{ext}"):
+                fname = safe_stem
+            else:
+                fname = f"{safe_stem or 'pasted_note'}.{ext}"
+        else:
+            with self._lock:
+                idx = sum(
+                    1
+                    for d in self.documents.values()
+                    if d.filename.startswith("pasted_note_")
+                ) + 1
+            fname = f"pasted_note_{idx}.{ext}"
+
+        now_iso = datetime.now(timezone.utc).isoformat()
+        doc = ingest_document(fname, clean_content.encode("utf-8"), uploaded_at=now_iso)
+
+        with self._lock:
+            self.documents[doc.doc_id] = doc
+            self.doc_order.append(doc.doc_id)
             self._rebuild_index()
             return self.get_corpus_status()
 

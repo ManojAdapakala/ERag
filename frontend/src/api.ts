@@ -41,6 +41,19 @@ export async function loadSampleCorpus(): Promise<CorpusStatus> {
   return handleJson<CorpusStatus>(res);
 }
 
+export async function pasteDocumentText(payload: {
+  title?: string;
+  content: string;
+  format: 'txt' | 'md' | 'json' | 'csv';
+}): Promise<CorpusStatus> {
+  const res = await fetch('/api/documents/paste', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  return handleJson<CorpusStatus>(res);
+}
+
 export async function deleteDocument(docId: string): Promise<CorpusStatus> {
   const res = await fetch(`/api/documents/${encodeURIComponent(docId)}`, { method: 'DELETE' });
   return handleJson<CorpusStatus>(res);

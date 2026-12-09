@@ -42,6 +42,12 @@ class AskRequest(BaseModel):
     question: str = Field(..., min_length=1, max_length=2000)
 
 
+class PasteTextRequest(BaseModel):
+    title: Optional[str] = Field(default=None, max_length=150)
+    content: str = Field(..., min_length=1)
+    format: str = Field(default="txt", description="txt | md | json | csv")
+
+
 class DocumentSummary(BaseModel):
     doc_id: str
     filename: str
