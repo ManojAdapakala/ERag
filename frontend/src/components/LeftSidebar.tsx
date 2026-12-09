@@ -173,7 +173,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
             className="mt-2 w-full flex items-center justify-center gap-1.5 rounded-lg border border-blue-200 bg-white px-3 py-1.5 text-xs font-medium text-blue-700 hover:bg-blue-50 transition-colors disabled:opacity-50"
           >
             <Sparkles className="h-3.5 w-3.5" />
-            Load Sample Multi-Hop Docs
+            Load Sample Multi-Hop Documents
           </button>
         </div>
 
@@ -235,7 +235,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
               <FolderOpen className="h-5 w-5 text-slate-300 mx-auto mb-1.5" />
               <p className="text-xs text-slate-500">No documents indexed yet.</p>
               <p className="text-[11px] text-slate-400 mt-0.5">
-                Upload files or load sample docs to begin.
+                Upload files or load sample documents to begin.
               </p>
             </div>
           ) : (
@@ -257,7 +257,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
                             {doc.file_type}
                           </span>
                           <span>{doc.chunk_count} chunks</span>
-                          {doc.page_count ? <span>· {doc.page_count}p</span> : null}
+                          {doc.page_count ? <span>· {doc.page_count} pages</span> : null}
                           <span>· {formatBytes(doc.size_bytes)}</span>
                         </div>
                       </div>
@@ -330,10 +330,10 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
 
             {settingsOpen && (
               <div className="space-y-2.5 pt-1 border-t border-blue-100/70">
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 gap-2">
                   <div>
                     <label className="block text-[10px] text-slate-500 mb-0.5">
-                      θ_fast ({settings.theta_fast.toFixed(2)})
+                      Fast-Path Confidence Threshold ({settings.theta_fast.toFixed(2)})
                     </label>
                     <input
                       type="range"
@@ -347,7 +347,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
                   </div>
                   <div>
                     <label className="block text-[10px] text-slate-500 mb-0.5">
-                      θ_abs ({settings.theta_abs.toFixed(2)})
+                      Abstention Confidence Threshold ({settings.theta_abs.toFixed(2)})
                     </label>
                     <input
                       type="range"
@@ -361,7 +361,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
                   </div>
                   <div>
                     <label className="block text-[10px] text-slate-500 mb-0.5">
-                      θ_gap ({settings.theta_gap.toFixed(2)})
+                      Retrieval Gap Threshold ({settings.theta_gap.toFixed(2)})
                     </label>
                     <input
                       type="range"
@@ -375,7 +375,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
                   </div>
                   <div>
                     <label className="block text-[10px] text-slate-500 mb-0.5">
-                      θ_contradict ({settings.theta_contradiction.toFixed(2)})
+                      Contradiction Veto Threshold ({settings.theta_contradiction.toFixed(2)})
                     </label>
                     <input
                       type="range"
@@ -391,9 +391,9 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-1.5">
+                <div className="grid grid-cols-1 gap-1.5">
                   <div>
-                    <label className="block text-[10px] text-slate-500 mb-0.5">Max Hops</label>
+                    <label className="block text-[10px] text-slate-500 mb-0.5">Maximum Reasoning Hops</label>
                     <input
                       type="number"
                       min={1}
@@ -406,7 +406,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-500 mb-0.5">Max SC</label>
+                    <label className="block text-[10px] text-slate-500 mb-0.5">Maximum Self-Consistency Samples</label>
                     <input
                       type="number"
                       min={1}
@@ -419,7 +419,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-500 mb-0.5">Pool Cap</label>
+                    <label className="block text-[10px] text-slate-500 mb-0.5">Maximum Evidence Pool Size</label>
                     <input
                       type="number"
                       min={3}
@@ -441,7 +441,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
                       onChange={(e) => onUpdateSettings({ use_cache: e.target.checked })}
                       className="rounded border-blue-300 text-blue-600 focus:ring-blue-500"
                     />
-                    LLM Response Cache
+                    Language Model Response Cache
                   </label>
                   <button
                     type="button"

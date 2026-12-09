@@ -66,7 +66,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ trace }) => {
         <div className="px-4 py-3 border-b border-blue-100 bg-gradient-to-r from-white to-blue-50/80">
           <h2 className="text-sm font-semibold text-slate-900">Epistemic Trace Inspector</h2>
           <p className="text-[11px] text-slate-500">
-            Belief graph, NLI verification, hops & budget telemetry
+            Belief graph, Natural Language Inference verification, hops & budget telemetry
           </p>
         </div>
         <div className="flex-1 flex flex-col items-center justify-center p-6 text-center">
@@ -75,7 +75,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ trace }) => {
           </div>
           <p className="text-sm font-semibold text-slate-800">No Reasoning Trace Selected</p>
           <p className="mt-1 text-xs text-slate-500 max-w-xs leading-relaxed">
-            Ask a question in the center chat panel to inspect the live Epistemic Dependency DAG, DeBERTa-v3 NLI scores, multi-hop retrieval trace, and confidence calibration.
+            Ask a question in the center chat panel to inspect the live Epistemic Dependency Directed Acyclic Graph, DeBERTa-v3 Natural Language Inference scores, multi-hop retrieval trace, and confidence calibration.
           </p>
         </div>
       </aside>
@@ -88,7 +88,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ trace }) => {
 
   const tabs: Array<{ key: TabKey; label: string; icon: React.ReactNode }> = [
     { key: 'overview', label: 'Overview', icon: <Gauge className="h-3.5 w-3.5" /> },
-    { key: 'dag', label: 'DAG', icon: <Network className="h-3.5 w-3.5" /> },
+    { key: 'dag', label: 'Dependency Graph', icon: <Network className="h-3.5 w-3.5" /> },
     { key: 'claims', label: `Claims (${trace.claims.length})`, icon: <Layers className="h-3.5 w-3.5" /> },
     { key: 'evidence', label: `Sources (${trace.evidence_sources.length})`, icon: <FileSearch className="h-3.5 w-3.5" /> },
     { key: 'budget', label: 'Budget', icon: <Activity className="h-3.5 w-3.5" /> },
@@ -105,7 +105,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ trace }) => {
           </span>
         </div>
         <p className="mt-0.5 text-[11px] text-slate-500 truncate" title={trace.question}>
-          Q: {trace.question}
+          Question: {trace.question}
         </p>
       </div>
 
@@ -175,7 +175,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ trace }) => {
                   {(es.answer_confidence * 100).toFixed(1)}%
                 </p>
                 <p className="mt-0.5 text-[10px] text-slate-500">
-                  Weakest-link min ({es.answer_confidence_detail?.limiting_claim_id || 'none'})
+                  Weakest-link minimum (Claim {es.answer_confidence_detail?.limiting_claim_id || 'none'})
                 </p>
               </div>
 
@@ -239,18 +239,18 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ trace }) => {
                 </span>
               </div>
               <p className="text-[11px] text-slate-500">
-                SC decision: <code className="text-slate-700">{trace.self_consistency.stop_reason}</code>
+                Self-Consistency Decision: <code className="text-slate-700">{trace.self_consistency.stop_reason}</code>
               </p>
             </div>
 
             <div className="rounded-xl border border-blue-100 bg-white p-3.5 space-y-2">
-              <h3 className="text-xs font-semibold text-slate-800">QueryAnalyzer Profile</h3>
+              <h3 className="text-xs font-semibold text-slate-800">Query Analyzer Profile</h3>
               <div className="grid grid-cols-2 gap-y-1.5 text-[11px]">
                 <span className="text-slate-500">Reasoning Type:</span>
                 <span className="font-semibold text-slate-800 capitalize">{qp.reasoning_type}</span>
                 <span className="text-slate-500">Estimated Hops:</span>
                 <span className="font-semibold text-slate-800">{qp.estimated_hops}</span>
-                <span className="text-slate-500">Initial Top-k:</span>
+                <span className="text-slate-500">Initial Retrieval Top-k:</span>
                 <span className="font-semibold text-slate-800">{qp.initial_k}</span>
                 <span className="text-slate-500">Bridge Risk:</span>
                 <span className="font-semibold text-slate-800">{(qp.bridge_risk * 100).toFixed(0)}%</span>
@@ -320,12 +320,12 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ trace }) => {
                     </div>
                     <p className="text-xs text-slate-800 leading-relaxed">{cl.text}</p>
                     <div className="flex flex-wrap items-center gap-3 text-[10px] font-mono text-slate-500">
-                      <span>eff: {(cl.eff * 100).toFixed(1)}%</span>
-                      <span>conf: {(cl.conf * 100).toFixed(1)}%</span>
-                      <span>c0: {cl.c0.toFixed(2)}</span>
-                      <span>logit: {cl.raw_logit.toFixed(2)}</span>
+                      <span>Effective Confidence: {(cl.eff * 100).toFixed(1)}%</span>
+                      <span>Local Confidence: {(cl.conf * 100).toFixed(1)}%</span>
+                      <span>Prior Confidence: {cl.c0.toFixed(2)}</span>
+                      <span>Logit Score: {cl.raw_logit.toFixed(2)}</span>
                       {cl.depends_on.length > 0 && (
-                        <span className="text-blue-700">depends_on: {cl.depends_on.join(', ')}</span>
+                        <span className="text-blue-700">Depends On: {cl.depends_on.join(', ')}</span>
                       )}
                     </div>
                     {cl.supporting_evidence.length > 0 && (
@@ -354,14 +354,14 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ trace }) => {
             {/* NLI Verification Audit Table */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <h3 className="text-xs font-semibold text-slate-800">NLI Verification Log</h3>
+                <h3 className="text-xs font-semibold text-slate-800">Natural Language Inference Verification Log</h3>
                 <span className="text-[11px] text-slate-500">
                   {trace.nli_summary.pairs_verified} verified · {trace.nli_summary.pairs_skipped} skipped
                 </span>
               </div>
 
               {trace.nli_summary.audit_log.length === 0 ? (
-                <p className="text-xs text-slate-500">No NLI pairs evaluated.</p>
+                <p className="text-xs text-slate-500">No Natural Language Inference pairs evaluated.</p>
               ) : (
                 <div className="overflow-x-auto rounded-xl border border-blue-100">
                   <table className="w-full text-left text-[11px]">
@@ -369,8 +369,8 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ trace }) => {
                       <tr>
                         <th className="px-2.5 py-2 font-semibold">Claim</th>
                         <th className="px-2.5 py-2 font-semibold">Passage</th>
-                        <th className="px-2.5 py-2 font-semibold">Ent</th>
-                        <th className="px-2.5 py-2 font-semibold">Con</th>
+                        <th className="px-2.5 py-2 font-semibold">Entailment</th>
+                        <th className="px-2.5 py-2 font-semibold">Contradiction</th>
                         <th className="px-2.5 py-2 font-semibold">Status</th>
                       </tr>
                     </thead>
@@ -424,7 +424,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ trace }) => {
                   Adaptive Retrieval Hops ({trace.total_hops})
                 </span>
                 <span className="text-[10px] font-mono text-slate-500">
-                  k sequence: [{trace.dynamic_k_per_retrieval.join(', ')}]
+                  Top-k sequence: [{trace.dynamic_k_per_retrieval.join(', ')}]
                 </span>
               </div>
 
@@ -437,8 +437,8 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ trace }) => {
                   {trace.hop_decisions.map((hd) => (
                     <div key={hd.hop} className="rounded-lg bg-white border border-blue-100 p-2.5 text-[11px]">
                       <div className="flex items-center justify-between font-semibold text-blue-800">
-                        <span>Hop {hd.hop} · k={hd.dynamic_k}</span>
-                        <span>+{hd.novel_passages.length} novel</span>
+                        <span>Hop {hd.hop} · Top-k={hd.dynamic_k}</span>
+                        <span>+{hd.novel_passages.length} novel passages</span>
                       </div>
                       <p className="mt-1 text-slate-700">
                         <strong>Query:</strong> {hd.query}
@@ -477,7 +477,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ trace }) => {
                           {src.filename}
                           {src.page ? ` · Page ${src.page}` : ''}
                           {src.chunk_index ? ` · Chunk ${src.chunk_index}` : ''}
-                          {src.verified_in_nli ? ' · NLI Verified' : ''}
+                          {src.verified_in_nli ? ' · Natural Language Inference Verified' : ''}
                         </p>
                       </div>
                       {isOpen ? (
@@ -504,9 +504,9 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ trace }) => {
               <div className="rounded-xl border border-blue-100 bg-blue-50/40 p-3">
                 <span className="text-[10px] text-slate-500">Execution Latency</span>
                 <p className="text-lg font-bold text-slate-900">
-                  {(bt.wall_clock_ms / 1000).toFixed(2)}s
+                  {(bt.wall_clock_ms / 1000).toFixed(2)} seconds
                 </p>
-                <span className="text-[10px] text-slate-500">{bt.wall_clock_ms.toFixed(0)} ms total</span>
+                <span className="text-[10px] text-slate-500">{bt.wall_clock_ms.toFixed(0)} milliseconds total</span>
               </div>
               <div className="rounded-xl border border-blue-100 bg-blue-50/40 p-3">
                 <span className="text-[10px] text-slate-500">Estimated API Cost</span>
@@ -520,27 +520,27 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ trace }) => {
             <div className="rounded-xl border border-blue-100 bg-white p-3.5 space-y-2 text-xs">
               <h3 className="font-semibold text-slate-800">12-Dimension Resource Telemetry</h3>
               <div className="grid grid-cols-2 gap-y-1.5 text-[11px]">
-                <span className="text-slate-500">Total LLM Calls:</span>
+                <span className="text-slate-500">Total Language Model Calls:</span>
                 <span className="font-mono font-semibold text-slate-800">{bt.llm_calls}</span>
-                <span className="text-slate-500">Initial Draft / Decomp:</span>
+                <span className="text-slate-500">Initial Draft / Decomposition Calls:</span>
                 <span className="font-mono text-slate-800">
                   {bt.initial_draft_calls} / {bt.decomposition_calls}
                 </span>
-                <span className="text-slate-500">SC Samples / Reformulations:</span>
+                <span className="text-slate-500">Self-Consistency / Query Reformulations:</span>
                 <span className="font-mono text-slate-800">
                   {bt.sc_samples} / {bt.query_reformulation_calls}
                 </span>
-                <span className="text-slate-500">Tokens (In / Out):</span>
+                <span className="text-slate-500">Tokens (Input / Output):</span>
                 <span className="font-mono text-slate-800">
                   {bt.in_tokens.toLocaleString()} / {bt.out_tokens.toLocaleString()}
                 </span>
-                <span className="text-slate-500">Retrieval Ops / Candidates:</span>
+                <span className="text-slate-500">Retrieval Operations / Candidates:</span>
                 <span className="font-mono text-slate-800">
                   {bt.retrieval_ops} / {bt.retrieval_candidates}
                 </span>
                 <span className="text-slate-500">Evidence Pool Size:</span>
                 <span className="font-mono text-slate-800">{bt.pool_size}</span>
-                <span className="text-slate-500">NLI Pair Operations:</span>
+                <span className="text-slate-500">Natural Language Inference Operations:</span>
                 <span className="font-mono text-slate-800">{bt.nli_ops}</span>
                 <span className="text-slate-500">Reasoning Hops:</span>
                 <span className="font-mono text-slate-800">{bt.reasoning_hops}</span>

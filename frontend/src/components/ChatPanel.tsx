@@ -101,7 +101,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
             Epistemic Question Answering
           </h2>
           <p className="text-[11px] text-slate-500">
-            Query-conditioned multi-hop retrieval, NLI verification & calibrated abstention
+            Query-conditioned multi-hop retrieval, Natural Language Inference verification & calibrated abstention
           </p>
         </div>
         {turns.length > 0 && (
@@ -153,9 +153,9 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
                   </p>
                 </div>
                 <div className="rounded-xl bg-blue-50/70 border border-blue-100 p-3">
-                  <p className="text-xs font-semibold text-blue-900">2. DeBERTa-v3 NLI DAG</p>
+                  <p className="text-xs font-semibold text-blue-900">2. Natural Language Inference Graph</p>
                   <p className="mt-1 text-[11px] text-slate-600">
-                    Decomposes claims into a dependency DAG and verifies them via cross-encoder NLI.
+                    Decomposes claims into a dependency graph and verifies them with DeBERTa-v3 Natural Language Inference.
                   </p>
                 </div>
                 <div className="rounded-xl bg-blue-50/70 border border-blue-100 p-3">
@@ -168,7 +168,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
 
               {!corpus.index_ready ? (
                 <div className="rounded-xl border border-dashed border-blue-200 bg-slate-50/80 p-4 text-center text-xs text-slate-600">
-                  Upload your documents in the left sidebar (or click <strong>Load Sample Multi-Hop Docs</strong>) to start asking questions.
+                  Upload your documents in the left sidebar (or click <strong>Load Sample Multi-Hop Documents</strong>) to start asking questions.
                 </div>
               ) : (
                 <div>
@@ -228,7 +228,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
                         Running E-RAG Adaptive Engine...
                       </div>
                       <p className="mt-1.5 text-xs text-slate-500">
-                        Profiling query → Retrieving passages → Decomposing claims → DeBERTa-v3 NLI verification → Adaptive multi-hop check
+                        Profiling query → Retrieving passages → Decomposing claims → DeBERTa-v3 Natural Language Inference verification → Adaptive multi-hop check
                       </p>
                     </div>
                   ) : turn.status === 'error' ? (
@@ -272,7 +272,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
                         </div>
 
                         <span className="text-[11px] font-mono text-slate-400">
-                          {tr.budget_trace.wall_clock_ms.toFixed(0)} ms
+                          {tr.budget_trace.wall_clock_ms.toFixed(0)} milliseconds
                         </span>
                       </div>
 
@@ -297,18 +297,18 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
                       <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px]">
                         <span className="inline-flex items-center gap-1 rounded-lg bg-slate-50 border border-slate-200 px-2 py-1 text-slate-700">
                           <CheckCircle2 className="h-3 w-3 text-blue-600" />
-                          Conf: <strong>{(conf * 100).toFixed(1)}%</strong>
+                          Confidence: <strong>{(conf * 100).toFixed(1)}%</strong>
                         </span>
                         <span className="inline-flex items-center gap-1 rounded-lg bg-slate-50 border border-slate-200 px-2 py-1 text-slate-700">
                           <GitBranch className="h-3 w-3 text-blue-600" />
-                          Hops: <strong>{tr.total_hops}</strong>
+                          Retrieval Hops: <strong>{tr.total_hops}</strong>
                         </span>
                         <span className="inline-flex items-center gap-1 rounded-lg bg-slate-50 border border-slate-200 px-2 py-1 text-slate-700">
-                          Sufficiency: <strong>{(suff * 100).toFixed(0)}%</strong>
+                          Evidence Sufficiency: <strong>{(suff * 100).toFixed(0)}%</strong>
                         </span>
                         <span className="inline-flex items-center gap-1 rounded-lg bg-slate-50 border border-slate-200 px-2 py-1 text-slate-700">
                           <Cpu className="h-3 w-3 text-blue-600" />
-                          SC:{' '}
+                          Self-Consistency:{' '}
                           <strong>
                             {tr.self_consistency.triggered
                               ? `${tr.self_consistency.samples_allocated} samples`
@@ -317,14 +317,14 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
                         </span>
                         <span className="inline-flex items-center gap-1 rounded-lg bg-slate-50 border border-slate-200 px-2 py-1 text-slate-700">
                           <Clock className="h-3 w-3 text-slate-400" />
-                          {tr.budget_trace.llm_calls} LLM · {tr.budget_trace.nli_ops} NLI
+                          {tr.budget_trace.llm_calls} Language Model Calls · {tr.budget_trace.nli_ops} Verification Pairs
                         </span>
                       </div>
 
                       {/* Footer action */}
                       <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px]">
                         <span className="text-slate-500">
-                          Stop: <code className="text-slate-700">{tr.stop_reason}</code>
+                          Stopping Reason: <code className="text-slate-700">{tr.stop_reason}</code>
                         </span>
                         <span
                           className={`inline-flex items-center gap-1 font-semibold ${

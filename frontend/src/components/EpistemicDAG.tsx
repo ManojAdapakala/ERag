@@ -154,15 +154,15 @@ export const EpistemicDAG: React.FC<EpistemicDAGProps> = ({ graph }) => {
         <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-600">
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
-            SUPPORTS
+            Supports Claim
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-full bg-rose-500" />
-            CONTRADICTS
+            Contradicts Claim
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="h-0.5 w-4 bg-blue-600 inline-block" />
-            DEPENDS_ON
+            Depends On
           </span>
         </div>
 
@@ -386,8 +386,8 @@ export const EpistemicDAG: React.FC<EpistemicDAGProps> = ({ graph }) => {
                 )}
 
                 {/* Confidence footer */}
-                <text x={10} y={73} fontSize="9.5" fontWeight="600" fill="#334155">
-                  eff: {(cl.eff * 100).toFixed(1)}% · conf: {(cl.conf * 100).toFixed(1)}%
+                <text x={10} y={73} fontSize="9.2" fontWeight="600" fill="#334155">
+                  Effective: {(cl.eff * 100).toFixed(1)}% · Local: {(cl.conf * 100).toFixed(1)}%
                 </text>
               </g>
             );
@@ -421,7 +421,7 @@ export const EpistemicDAG: React.FC<EpistemicDAGProps> = ({ graph }) => {
                       Claim {cl.id.toUpperCase()} ({cl.status})
                     </span>
                     <span className="text-[11px] font-mono text-blue-700">
-                      eff={(cl.eff * 100).toFixed(1)}% · conf={(cl.conf * 100).toFixed(1)}% · c0={cl.c0.toFixed(2)} · logit={cl.raw_logit.toFixed(2)}
+                      Effective Confidence={(cl.eff * 100).toFixed(1)}% · Local Confidence={(cl.conf * 100).toFixed(1)}% · Prior={cl.c0.toFixed(2)} · Logit={cl.raw_logit.toFixed(2)}
                     </span>
                   </div>
                   <p className="text-slate-700 leading-relaxed">{cl.text}</p>
@@ -432,7 +432,7 @@ export const EpistemicDAG: React.FC<EpistemicDAGProps> = ({ graph }) => {
         </div>
       ) : (
         <p className="text-[11px] text-slate-400 text-center">
-          Click any claim or evidence node in the DAG above to inspect its full text and belief scores.
+          Click any claim or evidence node in the Directed Acyclic Graph above to inspect its full text and confidence scores.
         </p>
       )}
     </div>

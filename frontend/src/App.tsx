@@ -322,7 +322,7 @@ export function App() {
                 </span>
               </div>
               <p className="hidden md:block text-[11px] text-slate-500">
-                Enhanced Retrieval-Augmented Generation · Epistemic Belief Graph & Selective NLI
+                Enhanced Retrieval-Augmented Generation · Epistemic Belief Graph & Selective Natural Language Inference
               </p>
             </div>
           </div>
@@ -332,7 +332,7 @@ export function App() {
           <div className="hidden sm:flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50/50 px-3 py-1 text-[11px] text-slate-700">
             <Activity className="h-3.5 w-3.5 text-blue-600" />
             <span>
-              LLM: <strong>{health?.model_name || 'openai/gpt-oss-20b'}</strong>
+              Language Model: <strong>{health?.model_name || 'openai/gpt-oss-20b'}</strong>
             </span>
             <span className="text-slate-300">|</span>
             <span
