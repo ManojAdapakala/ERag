@@ -389,12 +389,6 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
               )}
             </button>
           </div>
-          <p className="mt-1.5 text-center text-[11px] text-slate-400">
-            Powered by frozen <span className="font-medium text-slate-500">E-RAG Adaptive Engine</span> ·{' '}
-            {corpus.total_chunks > 0
-              ? `Searching ${corpus.total_chunks} chunks via ${corpus.retriever_method.toUpperCase()}`
-              : 'Waiting for documents'}
-          </p>
         </form>
       </div>
     </main>
