@@ -111,11 +111,15 @@ class ERAGWebService:
 
     @staticmethod
     def _settings_from_cfg(cfg: Dict[str, Any]) -> EngineSettings:
+        model_cfg = cfg.get("model", {})
         ret_cfg = cfg.get("retrieval", {})
         nli_cfg = cfg.get("nli", {})
         ep_cfg = cfg.get("epistemic", {})
         ceil_cfg = cfg.get("adaptive_budget", {}).get("emergency_ceilings", {})
         return EngineSettings(
+            model_name=str(model_cfg.get("name", "openai/gpt-oss-20b")),
+            answer_temperature=0.0,
+            sc_temperature=float(cfg.get("erag", {}).get("sc_temperature", 0.7)),
             retriever_method=str(ret_cfg.get("method", "bm25")).lower(),
             theta_fast=float(ep_cfg.get("theta_fast", 0.80)),
             theta_gap=float(ep_cfg.get("theta_gap", 0.60)),
@@ -135,6 +139,12 @@ class ERAGWebService:
     def _effective_cfg(self) -> Dict[str, Any]:
         """Build runtime config dict merged from frozen configs/adaptive.yaml and active UI settings."""
         cfg = copy.deepcopy(self._base_cfg)
+        model_cfg = cfg.setdefault("model", {})
+        model_cfg["name"] = self.settings.model_name
+        # reasoning_effort is specific to reasoning models like gpt-oss / qwen-qwq; omit on standard models
+        if "gpt-oss" not in self.settings.model_name.lower() and "qwen" not in self.settings.model_name.lower():
+            model_cfg.pop("reasoning_effort", None)
+
         cfg.setdefault("retrieval", {})["method"] = self.settings.retriever_method
         nli_cfg = cfg.setdefault("nli", {})
         nli_cfg["theta_s"] = self.settings.theta_s
@@ -220,7 +230,7 @@ class ERAGWebService:
         return {
             "status": "ok",
             "groq_configured": groq_ok,
-            "model_name": self._base_cfg.get("model", {}).get("name", "openai/gpt-oss-20b"),
+            "model_name": self.settings.model_name,
             "nli_model": self._base_cfg.get("nli", {}).get("model", "cross-encoder/nli-deberta-v3-base"),
             "nli_loaded": self._nli is not None,
             "embedders_loaded": list(self._embedders.keys()),
@@ -245,6 +255,11 @@ class ERAGWebService:
         with self._lock:
             prev_method = self.settings.retriever_method
             updates = req.model_dump(exclude_none=True)
+            if "model_name" in updates:
+                mn = str(updates["model_name"]).strip()
+                if not mn:
+                    raise ValueError("model_name cannot be empty.")
+                updates["model_name"] = mn
             if "retriever_method" in updates:
                 m = str(updates["retriever_method"]).lower().strip()
                 if m not in self.VALID_RETRIEVERS:
@@ -493,6 +508,8 @@ class ERAGWebService:
                 ceilings = EmergencyCeilings.from_config(cfg)
                 engine = InstrumentedAdaptiveERAGEngine(
                     ctx=ctx,
+                    answer_temperature=settings_snapshot.answer_temperature,
+                    sc_temperature=settings_snapshot.sc_temperature,
                     ceilings=ceilings,
                     theta_fast=settings_snapshot.theta_fast,
                     theta_gap=settings_snapshot.theta_gap,

@@ -119,14 +119,28 @@ def test_fastapi_upload_settings_and_qa_flow():
     assert ch_res.status_code == 200
     assert len(ch_res.json()["chunks"]) >= 1
 
-    # 4. Switch retriever to MiniLM and back to BM25
-    s_res = client.post("/api/settings", json={"retriever_method": "minilm"})
+    # 4. Switch retriever, model_name, and dynamic temperatures, then reset
+    s_res = client.post(
+        "/api/settings",
+        json={
+            "retriever_method": "minilm",
+            "model_name": "llama-3.3-70b-versatile",
+            "answer_temperature": 0.35,
+            "sc_temperature": 0.9,
+        },
+    )
     assert s_res.status_code == 200
     assert s_res.json()["retriever_method"] == "minilm"
+    assert s_res.json()["model_name"] == "llama-3.3-70b-versatile"
+    assert s_res.json()["answer_temperature"] == 0.35
+    assert s_res.json()["sc_temperature"] == 0.9
 
     r_res = client.post("/api/settings/reset")
     assert r_res.status_code == 200
     assert r_res.json()["retriever_method"] == "bm25"
+    assert r_res.json()["model_name"] == "openai/gpt-oss-20b"
+    assert r_res.json()["answer_temperature"] == 0.0
+    assert r_res.json()["sc_temperature"] == 0.7
 
     # 5. Delete one doc and clear
     del_res = client.delete(f"/api/documents/{doc_id}")

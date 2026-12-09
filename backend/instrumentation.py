@@ -284,9 +284,10 @@ class ObservedEvidenceEvaluator(EvidenceEvaluator):
 
 
 class ObservedReasoningController(AdaptiveReasoningController):
-    def __init__(self, ctx: ExecutionContextState, **kwargs: Any):
+    def __init__(self, ctx: ExecutionContextState, sc_temperature: float = 0.7, **kwargs: Any):
         super().__init__(**kwargs)
         self._ctx = ctx
+        self._sc_temperature = float(sc_temperature)
 
     def compute_epistemic_state(self, graph: AdaptiveBeliefGraph) -> EpistemicState:
         t0 = time.perf_counter()
@@ -402,6 +403,7 @@ class ObservedReasoningController(AdaptiveReasoningController):
         budget_mgr: AdaptiveBudgetManager,
         temperature: float = 0.7,
     ) -> Tuple[float, int, str, str]:
+        effective_temp = self._sc_temperature if self._sc_temperature is not None else temperature
         self._ctx.sc_samples_log = []
         self._ctx.send(
             stage="adaptive_control",
@@ -410,6 +412,7 @@ class ObservedReasoningController(AdaptiveReasoningController):
             explanation="Evaluating whether Conditional Self-Consistency sampling is needed given current epistemic confidence and sufficiency.",
             input_data={
                 "draft": draft,
+                "sc_temperature": effective_temp,
                 "answer_confidence": epistemic_state.answer_confidence,
                 "evidence_sufficiency": epistemic_state.evidence_sufficiency,
                 "dependency_completeness": epistemic_state.dependency_completeness,
@@ -424,7 +427,7 @@ class ObservedReasoningController(AdaptiveReasoningController):
             draft=draft,
             epistemic_state=epistemic_state,
             budget_mgr=budget_mgr,
-            temperature=temperature,
+            temperature=effective_temp,
         )
         dt = (time.perf_counter() - t0) * 1000.0
         consensus_shifted = normalize_answer(sc_best) != normalize_answer(draft)
@@ -765,8 +768,9 @@ def _observed_budget_context(ctx: ExecutionContextState) -> Iterator[None]:
 class InstrumentedAdaptiveERAGEngine(AdaptiveERAGEngine):
     """Subclass of AdaptiveERAGEngine adding live SSE instrumentation without changing logic."""
 
-    def __init__(self, ctx: ExecutionContextState, **kwargs: Any):
+    def __init__(self, ctx: ExecutionContextState, answer_temperature: float = 0.0, sc_temperature: float = 0.7, **kwargs: Any):
         self._ctx = ctx
+        self._answer_temperature = float(answer_temperature)
         super().__init__(
             query_analyzer=ObservedQueryAnalyzer(ctx),
             retrieval_controller=ObservedRetrievalController(
@@ -788,6 +792,7 @@ class InstrumentedAdaptiveERAGEngine(AdaptiveERAGEngine):
             ),
             reasoning_controller=ObservedReasoningController(
                 ctx,
+                sc_temperature=sc_temperature,
                 theta_fast=kwargs.get("theta_fast", 0.80),
                 theta_gap=kwargs.get("theta_gap", 0.60),
                 theta_abs=kwargs.get("theta_abs", 0.40),
@@ -839,15 +844,17 @@ class InstrumentedAdaptiveERAGEngine(AdaptiveERAGEngine):
         temperature: float = 0.0,
     ) -> str:
         if role in ("initial_draft", "hop_draft"):
+            effective_temp = self._answer_temperature if temperature == 0.0 else temperature
             user_prompt = next((m["content"] for m in messages if m.get("role") == "user"), "")
             self._ctx.send(
                 stage="initial_answer",
                 operation=f"{role}_started",
                 status="active",
-                explanation=f"Generating {'preliminary' if role == 'initial_draft' else 'updated'} answer draft from retrieved context using {self._ctx.model_name}.",
+                explanation=f"Generating {'preliminary' if role == 'initial_draft' else 'updated'} answer draft from retrieved context using {self._ctx.model_name} (temperature={effective_temp:.2f}).",
                 input_data={
                     "role": role,
                     "model_name": self._ctx.model_name,
+                    "temperature": effective_temp,
                     "prompt_preview": user_prompt,
                 },
             )
@@ -855,7 +862,7 @@ class InstrumentedAdaptiveERAGEngine(AdaptiveERAGEngine):
             in_before = tracker.in_tokens
             out_before = tracker.out_tokens
             hits_before = tracker.cache_hits
-            resp = super()._call_llm_tracked(llm, messages, tracker, budget_mgr, role, temperature=temperature)
+            resp = super()._call_llm_tracked(llm, messages, tracker, budget_mgr, role, temperature=effective_temp)
             dt = (time.perf_counter() - t0) * 1000.0
             in_delta = max(0, tracker.in_tokens - in_before)
             out_delta = max(0, tracker.out_tokens - out_before)
@@ -873,6 +880,7 @@ class InstrumentedAdaptiveERAGEngine(AdaptiveERAGEngine):
                 input_data={
                     "role": role,
                     "model_name": self._ctx.model_name,
+                    "temperature": effective_temp,
                     "prompt_preview": user_prompt,
                 },
                 output_data={

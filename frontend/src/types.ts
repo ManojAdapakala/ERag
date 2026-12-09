@@ -47,6 +47,9 @@ export interface UploadJobStatus {
 }
 
 export interface EngineSettings {
+  model_name: string;
+  answer_temperature: number;
+  sc_temperature: number;
   retriever_method: 'bm25' | 'minilm' | 'bge' | 'e5';
   theta_fast: number;
   theta_gap: number;

@@ -5,6 +5,8 @@ import {
   BrainCircuit,
   PanelLeft,
   PanelRight,
+  RotateCcw,
+  Settings,
   Workflow,
   X,
 } from 'lucide-react';
@@ -44,6 +46,9 @@ import type {
 } from './types';
 
 const DEFAULT_SETTINGS: EngineSettings = {
+  model_name: 'openai/gpt-oss-20b',
+  answer_temperature: 0.0,
+  sc_temperature: 0.7,
   retriever_method: 'bm25',
   theta_fast: 0.8,
   theta_gap: 0.6,
@@ -95,6 +100,12 @@ export function App() {
   const [activeExecutionId, setActiveExecutionId] = useState<string | null>(null);
   const streamCleanupRef = useRef<(() => void) | null>(null);
 
+  // Model & Temperature Settings modal
+  const [modelSettingsOpen, setModelSettingsOpen] = useState(false);
+  const [draftModelName, setDraftModelName] = useState(DEFAULT_SETTINGS.model_name);
+  const [draftAnswerTemp, setDraftAnswerTemp] = useState(DEFAULT_SETTINGS.answer_temperature);
+  const [draftScTemp, setDraftScTemp] = useState(DEFAULT_SETTINGS.sc_temperature);
+
   // Mobile/tablet responsive drawers & expanded trace modal
   const [mobileLeftOpen, setMobileLeftOpen] = useState(false);
   const [mobileRightOpen, setMobileRightOpen] = useState(false);
@@ -118,6 +129,9 @@ export function App() {
       ]);
       setHealth(h);
       setSettings(h.settings);
+      setDraftModelName(h.settings.model_name);
+      setDraftAnswerTemp(h.settings.answer_temperature);
+      setDraftScTemp(h.settings.sc_temperature);
       setCorpus(c);
       if (execList?.items) {
         setExecutions(execList.items);
@@ -304,6 +318,10 @@ export function App() {
     try {
       const updated = await updateSettings(partial);
       setSettings(updated);
+      setDraftModelName(updated.model_name);
+      setDraftAnswerTemp(updated.answer_temperature);
+      setDraftScTemp(updated.sc_temperature);
+      setHealth((prev) => (prev ? { ...prev, model_name: updated.model_name, settings: updated } : prev));
       const updatedCorpus = await fetchDocuments();
       setCorpus(updatedCorpus);
     } catch (err) {
@@ -319,6 +337,10 @@ export function App() {
     try {
       const updated = await resetSettings();
       setSettings(updated);
+      setDraftModelName(updated.model_name);
+      setDraftAnswerTemp(updated.answer_temperature);
+      setDraftScTemp(updated.sc_temperature);
+      setHealth((prev) => (prev ? { ...prev, model_name: updated.model_name, settings: updated } : prev));
       const updatedCorpus = await fetchDocuments();
       setCorpus(updatedCorpus);
     } catch (err) {
@@ -551,7 +573,11 @@ export function App() {
           <div className="hidden sm:flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50/50 px-3 py-1 text-[11px] text-slate-700">
             <Activity className="h-3.5 w-3.5 text-blue-600" />
             <span>
-              Language Model: <strong>{health?.model_name || 'openai/gpt-oss-20b'}</strong>
+              Language Model: <strong>{settings.model_name || health?.model_name || 'openai/gpt-oss-20b'}</strong>
+            </span>
+            <span className="text-slate-300">|</span>
+            <span className="font-mono text-slate-600">
+              Temp: {settings.answer_temperature.toFixed(2)}
             </span>
             <span className="text-slate-300">|</span>
             <span
@@ -562,6 +588,21 @@ export function App() {
               {health?.groq_configured ? 'Groq Ready' : 'API Key Missing'}
             </span>
           </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              setDraftModelName(settings.model_name);
+              setDraftAnswerTemp(settings.answer_temperature);
+              setDraftScTemp(settings.sc_temperature);
+              setModelSettingsOpen(true);
+            }}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-700 transition-colors"
+            title="Configure Language Model & Temperature"
+          >
+            <Settings className="h-3.5 w-3.5 text-blue-600" />
+            <span className="hidden sm:inline">Settings</span>
+          </button>
 
           {activePage === 'workspace' && (
             <button
@@ -700,6 +741,161 @@ export function App() {
               onToggleExpand={() => setTraceModalOpen(false)}
               onClose={() => setTraceModalOpen(false)}
             />
+          </div>
+        </div>
+      )}
+
+      {/* Language Model & Temperature Settings Modal */}
+      {modelSettingsOpen && (
+        <div
+          onClick={() => setModelSettingsOpen(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-[1px] p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-2xl border border-blue-200 bg-white shadow-2xl overflow-hidden"
+          >
+            <div className="flex items-center justify-between px-5 py-3.5 border-b border-blue-100 bg-gradient-to-r from-blue-50/80 to-white">
+              <div className="flex items-center gap-2">
+                <Settings className="h-4 w-4 text-blue-600" />
+                <h3 className="text-sm font-bold text-slate-900">
+                  Language Model & Temperature Settings
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setModelSettingsOpen(false)}
+                className="p-1 rounded-lg text-slate-500 hover:bg-white hover:text-slate-800"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                await handleUpdateSettings({
+                  model_name: draftModelName.trim() || DEFAULT_SETTINGS.model_name,
+                  answer_temperature: draftAnswerTemp,
+                  sc_temperature: draftScTemp,
+                });
+                setModelSettingsOpen(false);
+              }}
+              className="p-5 space-y-4 text-xs"
+            >
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="font-semibold text-slate-800">Groq Language Model Name</label>
+                  <span className="text-[10.5px] text-slate-500">
+                    Default: <code>openai/gpt-oss-20b</code>
+                  </span>
+                </div>
+                <input
+                  type="text"
+                  value={draftModelName}
+                  onChange={(e) => setDraftModelName(e.target.value)}
+                  placeholder="openai/gpt-oss-20b"
+                  className="w-full rounded-xl border border-blue-200 bg-slate-50/60 px-3 py-2 text-xs font-mono text-slate-900 focus:border-blue-500 focus:bg-white focus:outline-none"
+                />
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {[
+                    'openai/gpt-oss-20b',
+                    'llama-3.3-70b-versatile',
+                    'llama-3.1-8b-instant',
+                    'meta-llama/llama-4-scout-17b-16e-instruct',
+                  ].map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => setDraftModelName(preset)}
+                      className={`rounded-lg border px-2 py-0.5 text-[10.5px] font-mono transition-colors ${
+                        draftModelName === preset
+                          ? 'border-blue-500 bg-blue-50 text-blue-700 font-semibold'
+                          : 'border-slate-200 bg-white text-slate-600 hover:border-blue-300'
+                      }`}
+                    >
+                      {preset}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-blue-100 bg-blue-50/30 p-3 space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <label className="font-semibold text-slate-800">
+                    Answering Temperature (After Retrieval)
+                  </label>
+                  <span className="font-mono font-bold text-blue-700">
+                    {draftAnswerTemp.toFixed(2)}
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min="0"
+                  max="1.5"
+                  step="0.05"
+                  value={draftAnswerTemp}
+                  onChange={(e) => setDraftAnswerTemp(parseFloat(e.target.value))}
+                  className="w-full accent-blue-600"
+                />
+                <p className="text-[10.5px] text-slate-500">
+                  Default: <strong>0.00</strong> (deterministic greedy answering for initial and multi-hop drafts).
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-blue-100 bg-blue-50/30 p-3 space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <label className="font-semibold text-slate-800">
+                    Self-Consistency Sampling Temperature
+                  </label>
+                  <span className="font-mono font-bold text-blue-700">
+                    {draftScTemp.toFixed(2)}
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min="0"
+                  max="1.5"
+                  step="0.05"
+                  value={draftScTemp}
+                  onChange={(e) => setDraftScTemp(parseFloat(e.target.value))}
+                  className="w-full accent-blue-600"
+                />
+                <p className="text-[10.5px] text-slate-500">
+                  Default: <strong>0.70</strong> (used only when conditional self-consistency triggers).
+                </p>
+              </div>
+
+              <div className="flex items-center justify-between pt-2 border-t border-slate-100">
+                <button
+                  type="button"
+                  disabled={isUpdatingSettings}
+                  onClick={async () => {
+                    await handleResetSettings();
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  Reset Defaults
+                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setModelSettingsOpen(false)}
+                    className="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isUpdatingSettings || !draftModelName.trim()}
+                    className="rounded-xl bg-blue-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:bg-slate-300"
+                  >
+                    {isUpdatingSettings ? 'Saving...' : 'Save & Apply'}
+                  </button>
+                </div>
+              </div>
+            </form>
           </div>
         </div>
       )}

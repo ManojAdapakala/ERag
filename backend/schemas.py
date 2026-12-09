@@ -5,6 +5,9 @@ from pydantic import BaseModel, Field
 
 
 class EngineSettings(BaseModel):
+    model_name: str = Field(default="openai/gpt-oss-20b", min_length=1, max_length=200)
+    answer_temperature: float = Field(default=0.0, ge=0.0, le=2.0)
+    sc_temperature: float = Field(default=0.7, ge=0.0, le=2.0)
     retriever_method: str = Field(default="bm25", description="bm25 | minilm | bge | e5")
     theta_fast: float = Field(default=0.80, ge=0.0, le=1.0)
     theta_gap: float = Field(default=0.60, ge=0.0, le=1.0)
@@ -22,6 +25,9 @@ class EngineSettings(BaseModel):
 
 
 class SettingsUpdateRequest(BaseModel):
+    model_name: Optional[str] = Field(default=None, min_length=1, max_length=200)
+    answer_temperature: Optional[float] = Field(default=None, ge=0.0, le=2.0)
+    sc_temperature: Optional[float] = Field(default=None, ge=0.0, le=2.0)
     retriever_method: Optional[str] = None
     theta_fast: Optional[float] = Field(default=None, ge=0.0, le=1.0)
     theta_gap: Optional[float] = Field(default=None, ge=0.0, le=1.0)
