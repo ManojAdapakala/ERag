@@ -51,6 +51,7 @@ interface StageNodeData extends Record<string, unknown> {
   moduleName: string;
   visualState: StageNodeState;
   isSelected: boolean;
+  onSelect?: (stageId: ArchitectureStageId) => void;
 }
 
 const STAGE_ICONS: Record<ArchitectureStageId, React.ReactNode> = {
@@ -101,7 +102,19 @@ const StageCardNode: React.FC<NodeProps<Node<StageNodeData>>> = ({ data }) => {
   const pill = statusPill(data.visualState.status);
   return (
     <div
-      className={`w-[215px] rounded-2xl border-2 px-3.5 py-2.5 transition-all duration-300 cursor-pointer ${statusStyles(
+      role="button"
+      tabIndex={0}
+      onClick={(e) => {
+        e.stopPropagation();
+        data.onSelect?.(data.stageId);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          data.onSelect?.(data.stageId);
+        }
+      }}
+      className={`nodrag w-[215px] rounded-2xl border-2 px-3.5 py-2.5 transition-all duration-300 cursor-pointer hover:shadow-md ${statusStyles(
         data.visualState.status,
         data.isSelected
       )}`}
@@ -253,6 +266,7 @@ const ArchitectureGraphInner: React.FC<ArchitectureGraphProps> = ({
         moduleName: spec.module,
         visualState: stageStates[spec.id],
         isSelected: selectedStage === spec.id,
+        onSelect: onSelectStage,
       },
     }));
 
@@ -348,11 +362,12 @@ const ArchitectureGraphInner: React.FC<ArchitectureGraphProps> = ({
             moduleName: spec.module,
             visualState: stageStates[spec.id],
             isSelected: selectedStage === spec.id,
+            onSelect: onSelectStage,
           },
         };
       })
     );
-  }, [stageStates, selectedStage, setNodes]);
+  }, [stageStates, selectedStage, onSelectStage, setNodes]);
 
   useEffect(() => {
     setEdges(buildEdges());
@@ -432,9 +447,9 @@ const ArchitectureGraphInner: React.FC<ArchitectureGraphProps> = ({
         />
       </ReactFlow>
 
-      <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-white/90 border border-blue-100 px-3 py-1 text-[10.5px] text-slate-500 shadow-2xs flex items-center gap-1.5">
+      <div className="pointer-events-none absolute bottom-3 left-14 rounded-full bg-white/95 border border-blue-100 px-3 py-1 text-[10.5px] text-slate-600 shadow-2xs flex items-center gap-1.5">
         <Cpu className="h-3 w-3 text-blue-600" />
-        Click any component to inspect its real inputs, outputs, and mathematical calculations
+        Click any stage card to inspect inputs, outputs, and calculations
       </div>
     </div>
   );

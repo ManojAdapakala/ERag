@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ChevronDown,
   ChevronUp,
@@ -54,6 +54,19 @@ const EmptyStageBox: React.FC<{ title: string }> = ({ title }) => (
   </div>
 );
 
+const STAGE_TITLES: Record<ArchitectureStageId, string> = {
+  query_profiling: '01 · Query Profiling',
+  budget_allocation: '02 · Adaptive Budget Allocation',
+  document_retrieval: '03 · Document Retrieval',
+  initial_answer: '04 · Answer Draft Generation',
+  claim_decomposition: '05 · Atomic Claim Decomposition',
+  dag_construction: '06 · Epistemic Dependency DAG',
+  nli_verification: '07 · Dual-Granularity NLI Verification',
+  belief_propagation: '08 · Belief & Confidence Propagation',
+  adaptive_control: '09 · Adaptive Retrieval & Self-Consistency',
+  final_decision: '10 · Final Answer / Abstention Gate',
+};
+
 export const StageDetailsPanel: React.FC<StageDetailsPanelProps> = ({
   selectedStage,
   eventsUpToCursor,
@@ -61,6 +74,13 @@ export const StageDetailsPanel: React.FC<StageDetailsPanelProps> = ({
   question,
 }) => {
   const [showContext, setShowContext] = useState(false);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = 0;
+    }
+  }, [selectedStage]);
 
   const queryProfileEv = lastEventFor(eventsUpToCursor, 'query_profiling', (o) => o === 'query_profiled');
   const budgetAllocEv = lastEventFor(eventsUpToCursor, 'budget_allocation', (o) => o === 'initial_budget_allocated');
@@ -79,13 +99,18 @@ export const StageDetailsPanel: React.FC<StageDetailsPanelProps> = ({
   return (
     <div className="flex h-full flex-col rounded-2xl border border-blue-100 bg-white overflow-hidden">
       <div className="px-4 py-3 border-b border-blue-100 bg-gradient-to-r from-white to-blue-50/70">
-        <h3 className="text-sm font-bold text-slate-900">Stage Inspection Panel</h3>
-        <p className="text-[11px] text-slate-500">
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="text-sm font-bold text-slate-900">Stage Inspection Panel</h3>
+          <span className="rounded-full bg-blue-600 text-white px-2.5 py-0.5 text-[10px] font-semibold truncate max-w-[200px]">
+            {STAGE_TITLES[selectedStage]}
+          </span>
+        </div>
+        <p className="text-[11px] text-slate-500 mt-0.5">
           Real inputs, outputs, and mathematical calculations from the E-RAG Adaptive engine
         </p>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+      <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-4">
         {/* A. Query Profiling */}
         {selectedStage === 'query_profiling' && (
           queryProfileEv ? (
