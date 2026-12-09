@@ -475,10 +475,10 @@ export const LiveProcessPage: React.FC<LiveProcessPageProps> = ({
             className={`${
               isFullscreen
                 ? 'fixed inset-3 z-50 bg-white rounded-2xl shadow-2xl p-2'
-                : 'grid grid-cols-1 lg:grid-cols-12 gap-3 min-h-[420px] flex-1'
+                : 'grid grid-cols-1 lg:grid-cols-12 gap-3 h-[430px] xl:h-[470px] shrink-0'
             }`}
           >
-            <div className={isFullscreen ? 'h-full w-full' : 'lg:col-span-7 xl:col-span-8 h-[430px] lg:h-full'}>
+            <div className={isFullscreen ? 'h-full w-full' : 'lg:col-span-7 xl:col-span-8 h-[430px] xl:h-[470px]'}>
               <ArchitectureGraph
                 stageStates={stageStates}
                 selectedStage={selectedStage}
@@ -495,7 +495,7 @@ export const LiveProcessPage: React.FC<LiveProcessPageProps> = ({
             </div>
 
             {!isFullscreen && (
-              <div className="lg:col-span-5 xl:col-span-4 h-[430px] lg:h-full min-h-0">
+              <div className="lg:col-span-5 xl:col-span-4 h-[430px] xl:h-[470px] min-h-0">
                 <StageDetailsPanel
                   selectedStage={selectedStage}
                   eventsUpToCursor={visibleEvents}

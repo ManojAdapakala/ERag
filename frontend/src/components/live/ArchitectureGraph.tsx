@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect } from 'react';
 import {
   Background,
   BaseEdge,
@@ -14,6 +14,8 @@ import {
   ReactFlow,
   type Edge,
   getSmoothStepPath,
+  useEdgesState,
+  useNodesState,
   useReactFlow,
   ReactFlowProvider,
 } from '@xyflow/react';
@@ -237,32 +239,24 @@ const ArchitectureGraphInner: React.FC<ArchitectureGraphProps> = ({
 }) => {
   const { fitView } = useReactFlow();
 
-  useEffect(() => {
-    const t = window.setTimeout(() => {
-      fitView({ padding: 0.14, duration: 300 });
-    }, 60);
-    return () => window.clearTimeout(t);
-  }, [resetSignal, isFullscreen, fitView]);
+  const buildNodes = (): Array<Node<StageNodeData>> =>
+    STAGE_SPECS.map((spec) => ({
+      id: spec.id,
+      type: 'stageCard',
+      position: { x: spec.x, y: spec.y },
+      initialWidth: 215,
+      initialHeight: 112,
+      data: {
+        stageId: spec.id,
+        stepNumber: spec.step,
+        title: spec.title,
+        moduleName: spec.module,
+        visualState: stageStates[spec.id],
+        isSelected: selectedStage === spec.id,
+      },
+    }));
 
-  const nodes = useMemo<Array<Node<StageNodeData>>>(
-    () =>
-      STAGE_SPECS.map((spec) => ({
-        id: spec.id,
-        type: 'stageCard',
-        position: { x: spec.x, y: spec.y },
-        data: {
-          stageId: spec.id,
-          stepNumber: spec.step,
-          title: spec.title,
-          moduleName: spec.module,
-          visualState: stageStates[spec.id],
-          isSelected: selectedStage === spec.id,
-        },
-      })),
-    [stageStates, selectedStage]
-  );
-
-  const edges = useMemo<Edge[]>(() => {
+  const buildEdges = (): Edge[] => {
     const mkEdge = (
       id: string,
       source: ArchitectureStageId,
@@ -277,10 +271,10 @@ const ArchitectureGraphInner: React.FC<ArchitectureGraphProps> = ({
       const color = isLoop
         ? hot
           ? '#d97706'
-          : '#cbd5e1'
+          : '#94a3b8'
         : hot
         ? '#2563eb'
-        : '#cbd5e1';
+        : '#94a3b8';
       return {
         id,
         source,
@@ -315,7 +309,6 @@ const ArchitectureGraphInner: React.FC<ArchitectureGraphProps> = ({
       mkEdge('e_7_8', 'nli_verification', 'belief_propagation', 'left-out', 'right-in'),
       mkEdge('e_8_9', 'belief_propagation', 'adaptive_control', 'left-out', 'right-in'),
       mkEdge('e_9_10', 'adaptive_control', 'final_decision', 'left-out', 'right-in'),
-      // Multi-hop retrieval loop edge
       mkEdge(
         'e_loop_9_3',
         'adaptive_control',
@@ -325,7 +318,6 @@ const ArchitectureGraphInner: React.FC<ArchitectureGraphProps> = ({
         currentHop > 0 ? `Retrieval Hop ${currentHop} Loop` : 'Next Hop Loop',
         true
       ),
-      // Unknown draft skip-to-control edge
       mkEdge(
         'e_skip_4_9',
         'initial_answer',
@@ -337,10 +329,44 @@ const ArchitectureGraphInner: React.FC<ArchitectureGraphProps> = ({
         true
       ),
     ];
-  }, [activeEdges, currentHop]);
+  };
+
+  const [nodes, setNodes, onNodesChange] = useNodesState<Node<StageNodeData>>(buildNodes());
+  const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>(buildEdges());
+
+  useEffect(() => {
+    setNodes((prev) =>
+      prev.map((n) => {
+        const spec = STAGE_SPECS.find((s) => s.id === n.id);
+        if (!spec) return n;
+        return {
+          ...n,
+          data: {
+            stageId: spec.id,
+            stepNumber: spec.step,
+            title: spec.title,
+            moduleName: spec.module,
+            visualState: stageStates[spec.id],
+            isSelected: selectedStage === spec.id,
+          },
+        };
+      })
+    );
+  }, [stageStates, selectedStage, setNodes]);
+
+  useEffect(() => {
+    setEdges(buildEdges());
+  }, [activeEdges, currentHop, setEdges]);
+
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      fitView({ padding: 0.14, duration: 250 });
+    }, 80);
+    return () => window.clearTimeout(t);
+  }, [resetSignal, isFullscreen, fitView]);
 
   return (
-    <div className="relative h-full w-full rounded-2xl border border-blue-100 bg-gradient-to-br from-white to-blue-50/40 overflow-hidden">
+    <div data-theme="light" className="light relative h-full w-full rounded-2xl border border-blue-100 bg-gradient-to-br from-white to-blue-50/40 overflow-hidden">
       {/* Legend & Fullscreen Overlay */}
       <div className="absolute top-3 left-3 z-10 flex flex-wrap items-center gap-2 rounded-xl border border-blue-100 bg-white/95 backdrop-blur-xs px-3 py-1.5 text-[10.5px] text-slate-700 shadow-xs">
         <span className="inline-flex items-center gap-1">
@@ -371,8 +397,11 @@ const ArchitectureGraphInner: React.FC<ArchitectureGraphProps> = ({
       </button>
 
       <ReactFlow
+        forceColorMode="light"
         nodes={nodes}
         edges={edges}
+        onNodesChange={onNodesChange}
+        onEdgesChange={onEdgesChange}
         nodeTypes={NODE_TYPES}
         edgeTypes={EDGE_TYPES}
         onNodeClick={(_, node) => onSelectStage(node.id as ArchitectureStageId)}
@@ -382,6 +411,7 @@ const ArchitectureGraphInner: React.FC<ArchitectureGraphProps> = ({
         maxZoom={1.75}
         nodesDraggable={false}
         nodesConnectable={false}
+        style={{ background: '#f8fbff' }}
         proOptions={{ hideAttribution: true }}
       >
         <Background color="#cbd5e1" gap={20} size={1} />
