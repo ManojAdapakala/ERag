@@ -10,6 +10,8 @@ import time
 from typing import Any, Dict, List, Optional, Tuple
 import uuid
 
+from dotenv import load_dotenv
+
 from src.adaptive.answer import AnswerAbstentionController
 from src.adaptive.budget import EmergencyCeilings
 from src.adaptive.evidence import EvidenceEvaluator
@@ -29,6 +31,10 @@ from backend.schemas import CorpusStatus, DocumentSummary, EngineSettings, Setti
 REPO_ROOT = Path(__file__).resolve().parent.parent
 ADAPTIVE_CFG_PATH = REPO_ROOT / "configs" / "adaptive.yaml"
 WEB_CACHE_DIR = REPO_ROOT / "data" / "cache" / "web_app"
+ENV_FILE_PATH = REPO_ROOT / ".env"
+
+if ENV_FILE_PATH.exists():
+    load_dotenv(dotenv_path=ENV_FILE_PATH, override=False)
 
 
 SAMPLE_DEMO_DOCUMENTS: List[Tuple[str, str]] = [
@@ -227,7 +233,13 @@ class ERAGWebService:
             emb = self._get_embedder(method)
             self.retriever = Retriever(passages, emb)
 
+    def _ensure_env_loaded(self) -> None:
+        """Ensure GROQ_API_KEY from repo .env is loaded regardless of launch working directory."""
+        if not os.environ.get("GROQ_API_KEY", "").strip() and ENV_FILE_PATH.exists():
+            load_dotenv(dotenv_path=ENV_FILE_PATH, override=False)
+
     def get_health(self) -> Dict[str, Any]:
+        self._ensure_env_loaded()
         groq_ok = bool(os.environ.get("GROQ_API_KEY", "").strip())
         return {
             "status": "ok",
@@ -255,6 +267,7 @@ class ERAGWebService:
 
     def update_settings(self, req: SettingsUpdateRequest) -> EngineSettings:
         with self._lock:
+            prev_settings = self.settings
             prev_method = self.settings.retriever_method
             updates = req.model_dump(exclude_none=True)
             if "model_name" in updates:
@@ -275,15 +288,28 @@ class ERAGWebService:
 
             self.settings = self.settings.model_copy(update=updates)
             if self.settings.retriever_method != prev_method and self.documents:
-                self._rebuild_index()
+                try:
+                    self._rebuild_index()
+                except Exception as exc:
+                    self.settings = prev_settings
+                    raise RuntimeError(
+                        f"Failed to switch retriever to '{self.settings.retriever_method}': {exc}"
+                    ) from exc
             return self.settings
 
     def reset_settings(self) -> EngineSettings:
         with self._lock:
+            prev_settings = self.settings
             prev_method = self.settings.retriever_method
             self.settings = self._settings_from_cfg(self._base_cfg)
             if self.settings.retriever_method != prev_method and self.documents:
-                self._rebuild_index()
+                try:
+                    self._rebuild_index()
+                except Exception as exc:
+                    self.settings = prev_settings
+                    raise RuntimeError(
+                        f"Failed to reset retriever to '{self.settings.retriever_method}': {exc}"
+                    ) from exc
             return self.settings
 
     def start_upload_job(self, files_payload: List[Tuple[str, bytes]]) -> UploadJobStatus:
@@ -471,6 +497,7 @@ class ERAGWebService:
             chunks_by_id = dict(self.chunks_by_id)
             chunks_by_title = dict(self.chunks_by_title)
 
+        self._ensure_env_loaded()
         if not os.environ.get("GROQ_API_KEY", "").strip():
             raise RuntimeError(
                 "GROQ_API_KEY is not configured. Set GROQ_API_KEY in .env or your environment before asking questions."

@@ -583,10 +583,18 @@ export function App() {
             <span className="text-slate-300">|</span>
             <span
               className={
-                health?.groq_configured ? 'text-emerald-700 font-semibold' : 'text-amber-700 font-semibold'
+                health === null
+                  ? 'text-rose-700 font-semibold'
+                  : health.groq_configured
+                  ? 'text-emerald-700 font-semibold'
+                  : 'text-amber-700 font-semibold'
               }
             >
-              {health?.groq_configured ? 'Groq Ready' : 'API Key Missing'}
+              {health === null
+                ? 'Backend Offline'
+                : health.groq_configured
+                ? 'Groq Ready'
+                : 'API Key Missing'}
             </span>
           </div>
 

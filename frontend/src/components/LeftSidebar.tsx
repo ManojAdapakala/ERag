@@ -44,7 +44,7 @@ interface LeftSidebarProps {
   onDeleteDoc: (docId: string) => void;
   onClearDocs: () => void;
   onInspectChunks: (doc: DocumentSummary) => void;
-  onUpdateSettings: (partial: Partial<EngineSettings>) => void;
+  onUpdateSettings: (partial: Partial<EngineSettings>) => Promise<void> | void;
   onResetSettings: () => void;
   inspectedDoc: { doc: DocumentSummary; chunks: DocumentChunkItem[] } | null;
   onCloseInspect: () => void;
@@ -92,6 +92,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
   const [pasteFormat, setPasteFormat] = useState<'txt' | 'md' | 'json' | 'csv'>('txt');
   const [pasteContent, setPasteContent] = useState('');
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [pendingRetriever, setPendingRetriever] = useState<string | null>(null);
 
   const handlePasteSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -434,18 +435,30 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
           {/* Always-visible quick retriever selector */}
           <div className="px-3 pb-3 pt-1 border-t border-blue-100/70 space-y-3">
             <div>
-              <label className="block text-[11px] font-medium text-slate-600 mb-1">
-                Retriever Backend
-              </label>
+              <div className="flex items-center justify-between mb-1">
+                <label className="block text-[11px] font-medium text-slate-600">
+                  Retriever Backend
+                </label>
+                {isUpdatingSettings && pendingRetriever && (
+                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-blue-600">
+                    <Loader2 className="h-3 w-3 animate-spin" />
+                    Indexing {pendingRetriever.toUpperCase()}...
+                  </span>
+                )}
+              </div>
               <select
                 disabled={isUpdatingSettings}
-                value={settings.retriever_method}
-                onChange={(e) =>
-                  onUpdateSettings({
-                    retriever_method: e.target.value as EngineSettings['retriever_method'],
-                  })
-                }
-                className="w-full rounded-lg border border-blue-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 focus:border-blue-500 focus:outline-none"
+                value={isUpdatingSettings && pendingRetriever ? pendingRetriever : settings.retriever_method}
+                onChange={async (e) => {
+                  const nextMethod = e.target.value as EngineSettings['retriever_method'];
+                  setPendingRetriever(nextMethod);
+                  try {
+                    await onUpdateSettings({ retriever_method: nextMethod });
+                  } finally {
+                    setPendingRetriever(null);
+                  }
+                }}
+                className="w-full rounded-lg border border-blue-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 focus:border-blue-500 focus:outline-none disabled:opacity-60"
               >
                 <option value="bm25">BM25Plus (Paper Default · Sparse)</option>
                 <option value="minilm">all-MiniLM-L6-v2 (Dense FAISS)</option>

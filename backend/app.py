@@ -66,11 +66,16 @@ async def update_settings(req: SettingsUpdateRequest) -> EngineSettings:
         return await anyio.to_thread.run_sync(service.update_settings, req)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
 
 
 @app.post("/api/settings/reset", response_model=EngineSettings)
 async def reset_settings() -> EngineSettings:
-    return await anyio.to_thread.run_sync(service.reset_settings)
+    try:
+        return await anyio.to_thread.run_sync(service.reset_settings)
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
 
 
 @app.get("/api/documents", response_model=CorpusStatus)
