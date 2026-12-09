@@ -26,6 +26,7 @@ interface ChatPanelProps {
   groqConfigured: boolean;
   onAsk: (question: string) => void;
   onSelectTurn: (turnId: string) => void;
+  onInspectTrace: (turnId: string) => void;
   onClearChat: () => void;
 }
 
@@ -75,6 +76,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
   groqConfigured,
   onAsk,
   onSelectTurn,
+  onInspectTrace,
   onClearChat,
 }) => {
   const [input, setInput] = useState('');
@@ -322,18 +324,25 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
                       </div>
 
                       {/* Footer action */}
-                      <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px]">
-                        <span className="text-slate-500">
+                      <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2 text-[11px]">
+                        <span className="text-slate-500 truncate">
                           Stopping Reason: <code className="text-slate-700">{tr.stop_reason}</code>
                         </span>
-                        <span
-                          className={`inline-flex items-center gap-1 font-semibold ${
-                            isSelected ? 'text-blue-700' : 'text-blue-600'
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onInspectTrace(turn.id);
+                          }}
+                          className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 font-semibold transition-colors shrink-0 ${
+                            isSelected
+                              ? 'bg-blue-600 text-white hover:bg-blue-700'
+                              : 'bg-blue-50 text-blue-700 hover:bg-blue-100'
                           }`}
                         >
-                          {isSelected ? 'Inspecting Trace' : 'Inspect Reasoning Trace'}
+                          {isSelected ? 'Open Full Trace View' : 'Inspect Reasoning Trace'}
                           <ArrowRight className="h-3 w-3" />
-                        </span>
+                        </button>
                       </div>
                     </div>
                   ) : null}

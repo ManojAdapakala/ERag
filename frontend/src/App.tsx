@@ -80,11 +80,18 @@ export function App() {
     chunks: DocumentChunkItem[];
   } | null>(null);
 
-  // Mobile/tablet responsive drawers
+  // Mobile/tablet responsive drawers & expanded trace modal
   const [mobileLeftOpen, setMobileLeftOpen] = useState(false);
   const [mobileRightOpen, setMobileRightOpen] = useState(false);
+  const [traceModalOpen, setTraceModalOpen] = useState(false);
+  const [inspectorPulse, setInspectorPulse] = useState(false);
 
   const pollTimerRef = useRef<number | null>(null);
+
+  const triggerInspectorPulse = useCallback(() => {
+    setInspectorPulse(true);
+    window.setTimeout(() => setInspectorPulse(false), 600);
+  }, []);
 
   const loadInitialState = useCallback(async () => {
     try {
@@ -117,6 +124,15 @@ export function App() {
       if (pollTimerRef.current !== null) window.clearInterval(pollTimerRef.current);
     };
   }, [loadInitialState]);
+
+  useEffect(() => {
+    if (!traceModalOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setTraceModalOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [traceModalOpen]);
 
   const handleUploadFiles = async (files: File[]) => {
     if (files.length === 0) return;
@@ -375,10 +391,21 @@ export function App() {
 
       {/* 3-Column Research Workspace */}
       <div className="relative flex flex-1 min-h-0 overflow-hidden">
+        {/* Mobile drawer backdrop */}
+        {(mobileLeftOpen || mobileRightOpen) && (
+          <div
+            onClick={() => {
+              setMobileLeftOpen(false);
+              setMobileRightOpen(false);
+            }}
+            className="fixed inset-0 top-13 z-20 bg-slate-900/30 xl:hidden"
+          />
+        )}
+
         {/* Left Sidebar (Desktop fixed, Mobile drawer) */}
         <div
           className={`${
-            mobileLeftOpen ? 'fixed inset-y-13 left-0 z-30 w-80 shadow-xl' : 'hidden'
+            mobileLeftOpen ? 'fixed top-13 bottom-0 left-0 z-30 w-80 shadow-xl' : 'hidden'
           } lg:static lg:block lg:w-80 xl:w-84 shrink-0 h-full`}
         >
           <LeftSidebar
@@ -411,7 +438,13 @@ export function App() {
             onAsk={handleAsk}
             onSelectTurn={(id) => {
               setSelectedTurnId(id);
+              triggerInspectorPulse();
               setMobileRightOpen(true);
+            }}
+            onInspectTrace={(id) => {
+              setSelectedTurnId(id);
+              triggerInspectorPulse();
+              setTraceModalOpen(true);
             }}
             onClearChat={handleClearChat}
           />
@@ -420,12 +453,40 @@ export function App() {
         {/* Right Research Trace Inspector */}
         <div
           className={`${
-            mobileRightOpen ? 'fixed inset-y-13 right-0 z-30 w-[92vw] sm:w-[440px] shadow-xl' : 'hidden'
+            mobileRightOpen ? 'fixed top-13 bottom-0 right-0 z-30 w-[92vw] sm:w-[440px] shadow-xl' : 'hidden'
           } xl:static xl:block xl:w-[440px] 2xl:w-[480px] shrink-0 h-full`}
         >
-          <RightInspector trace={selectedTurn?.trace || null} />
+          <RightInspector
+            trace={selectedTurn?.trace || null}
+            highlightPulse={inspectorPulse}
+            isExpanded={traceModalOpen}
+            onToggleExpand={() => {
+              if (selectedTurn?.trace) setTraceModalOpen((v) => !v);
+            }}
+            onClose={mobileRightOpen ? () => setMobileRightOpen(false) : undefined}
+          />
         </div>
       </div>
+
+      {/* Expanded Full-Width Epistemic Trace Modal */}
+      {traceModalOpen && selectedTurn?.trace && (
+        <div
+          onClick={() => setTraceModalOpen(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 backdrop-blur-[1px] p-3 sm:p-6"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-5xl h-[88vh] rounded-2xl overflow-hidden shadow-2xl border border-blue-200 bg-white"
+          >
+            <RightInspector
+              trace={selectedTurn.trace}
+              isExpanded={true}
+              onToggleExpand={() => setTraceModalOpen(false)}
+              onClose={() => setTraceModalOpen(false)}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

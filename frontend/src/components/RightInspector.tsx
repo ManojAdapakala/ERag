@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Activity,
   AlertCircle,
@@ -10,9 +10,12 @@ import {
   Gauge,
   GitBranch,
   Layers,
+  Maximize2,
+  Minimize2,
   Network,
   ShieldAlert,
   ShieldCheck,
+  X,
   XCircle,
 } from 'lucide-react';
 import type { QATraceResponse } from '../types';
@@ -20,6 +23,10 @@ import { EpistemicDAG } from './EpistemicDAG';
 
 interface RightInspectorProps {
   trace: QATraceResponse | null;
+  highlightPulse?: boolean;
+  isExpanded?: boolean;
+  onToggleExpand?: () => void;
+  onClose?: () => void;
 }
 
 type TabKey = 'overview' | 'dag' | 'claims' | 'evidence' | 'budget';
@@ -56,9 +63,23 @@ function statusBadge(status: string) {
   }
 }
 
-export const RightInspector: React.FC<RightInspectorProps> = ({ trace }) => {
+export const RightInspector: React.FC<RightInspectorProps> = ({
+  trace,
+  highlightPulse = false,
+  isExpanded = false,
+  onToggleExpand,
+  onClose,
+}) => {
   const [activeTab, setActiveTab] = useState<TabKey>('overview');
   const [expandedEvidenceIdx, setExpandedEvidenceIdx] = useState<number | null>(0);
+  const bodyRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    setExpandedEvidenceIdx(0);
+    if (bodyRef.current) {
+      bodyRef.current.scrollTop = 0;
+    }
+  }, [trace?.question_id]);
 
   if (!trace) {
     return (
@@ -95,14 +116,40 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ trace }) => {
   ];
 
   return (
-    <aside className="flex h-full flex-col bg-white border-l border-blue-100 overflow-hidden">
+    <aside
+      className={`flex h-full flex-col bg-white border-l border-blue-100 overflow-hidden transition-shadow ${
+        highlightPulse ? 'ring-2 ring-inset ring-blue-400' : ''
+      }`}
+    >
       {/* Inspector Header */}
       <div className="px-4 py-3 border-b border-blue-100 bg-gradient-to-r from-white to-blue-50/80">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-sm font-semibold text-slate-900">Epistemic Trace Inspector</h2>
-          <span className="rounded-full bg-blue-50 border border-blue-200 px-2 py-0.5 text-[10px] font-semibold text-blue-700 uppercase">
-            {trace.retriever}
-          </span>
+          <div className="flex items-center gap-1.5">
+            <span className="rounded-full bg-blue-50 border border-blue-200 px-2 py-0.5 text-[10px] font-semibold text-blue-700 uppercase">
+              {trace.retriever}
+            </span>
+            {onToggleExpand && (
+              <button
+                type="button"
+                onClick={onToggleExpand}
+                title={isExpanded ? 'Exit expanded view' : 'Expand trace inspector'}
+                className="p-1 rounded-lg text-slate-500 hover:text-blue-700 hover:bg-blue-50 transition-colors"
+              >
+                {isExpanded ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+              </button>
+            )}
+            {onClose && (
+              <button
+                type="button"
+                onClick={onClose}
+                title="Close inspector"
+                className="p-1 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
         </div>
         <p className="mt-0.5 text-[11px] text-slate-500 truncate" title={trace.question}>
           Question: {trace.question}
@@ -129,7 +176,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ trace }) => {
       </div>
 
       {/* Tab Body */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+      <div ref={bodyRef} className="flex-1 overflow-y-auto p-4 space-y-4">
         {activeTab === 'overview' && (
           <>
             {/* Final Decision Card */}
