@@ -27,6 +27,7 @@ interface ChatPanelProps {
   onAsk: (question: string) => void;
   onSelectTurn: (turnId: string) => void;
   onInspectTrace: (turnId: string) => void;
+  onViewLiveProcess: (executionId: string) => void;
   onClearChat: () => void;
 }
 
@@ -77,6 +78,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
   onAsk,
   onSelectTurn,
   onInspectTrace,
+  onViewLiveProcess,
   onClearChat,
 }) => {
   const [input, setInput] = useState('');
@@ -225,9 +227,21 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
 
                   {turn.status === 'loading' ? (
                     <div className="flex-1 rounded-2xl rounded-tl-sm border border-blue-200 bg-white p-4 shadow-xs">
-                      <div className="flex items-center gap-2.5 text-sm font-medium text-blue-800">
-                        <Loader2 className="h-4 w-4 animate-spin text-blue-600" />
-                        Running E-RAG Adaptive Engine...
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2.5 text-sm font-medium text-blue-800">
+                          <Loader2 className="h-4 w-4 animate-spin text-blue-600" />
+                          Running E-RAG Adaptive Engine...
+                        </div>
+                        {turn.executionId && (
+                          <button
+                            type="button"
+                            onClick={() => onViewLiveProcess(turn.executionId!)}
+                            className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-blue-700 transition-colors"
+                          >
+                            <Cpu className="h-3 w-3" />
+                            View Live Process
+                          </button>
+                        )}
                       </div>
                       <p className="mt-1.5 text-xs text-slate-500">
                         Profiling query → Retrieving passages → Decomposing claims → DeBERTa-v3 Natural Language Inference verification → Adaptive multi-hop check
@@ -324,25 +338,40 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
                       </div>
 
                       {/* Footer action */}
-                      <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2 text-[11px]">
+                      <div className="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px]">
                         <span className="text-slate-500 truncate">
                           Stopping Reason: <code className="text-slate-700">{tr.stop_reason}</code>
                         </span>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onInspectTrace(turn.id);
-                          }}
-                          className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 font-semibold transition-colors shrink-0 ${
-                            isSelected
-                              ? 'bg-blue-600 text-white hover:bg-blue-700'
-                              : 'bg-blue-50 text-blue-700 hover:bg-blue-100'
-                          }`}
-                        >
-                          {isSelected ? 'Open Full Trace View' : 'Inspect Reasoning Trace'}
-                          <ArrowRight className="h-3 w-3" />
-                        </button>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          {(turn.executionId || tr.question_id) && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onViewLiveProcess(turn.executionId || tr.question_id);
+                              }}
+                              className="inline-flex items-center gap-1 rounded-lg border border-sky-200 bg-sky-50 px-2.5 py-1 font-semibold text-sky-700 hover:bg-sky-100 transition-colors"
+                            >
+                              <Cpu className="h-3 w-3" />
+                              View Live Process
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onInspectTrace(turn.id);
+                            }}
+                            className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 font-semibold transition-colors ${
+                              isSelected
+                                ? 'bg-blue-600 text-white hover:bg-blue-700'
+                                : 'bg-blue-50 text-blue-700 hover:bg-blue-100'
+                            }`}
+                          >
+                            {isSelected ? 'Open Full Trace View' : 'Inspect Reasoning Trace'}
+                            <ArrowRight className="h-3 w-3" />
+                          </button>
+                        </div>
                       </div>
                     </div>
                   ) : null}

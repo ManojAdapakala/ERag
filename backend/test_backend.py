@@ -155,3 +155,127 @@ def test_fastapi_upload_settings_and_qa_flow():
     empty_paste = client.post("/api/documents/paste", json={"content": "   ", "format": "txt"})
     assert empty_paste.status_code == 400
     client.delete("/api/documents?clear_history=true")
+
+
+def test_live_instrumentation_sse_stream_and_replay(monkeypatch):
+    """Verify non-invasive live execution events, math accuracy, SSE streaming, and replay."""
+    from unittest.mock import patch
+
+    client = TestClient(app)
+    client.delete("/api/documents?clear_history=true")
+    monkeypatch.setenv("GROQ_API_KEY", "test-key-for-mock")
+
+    client.post(
+        "/api/documents/paste",
+        json={
+            "title": "Observatory Specs",
+            "content": "Aurora Observatory operates a 4.2 meter mirror cooled to 38 Kelvin.",
+            "format": "txt",
+        },
+    )
+
+    class StubLLM:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def chat(self, messages, tracker, temperature=0.0, max_tokens=None, sample_idx=0):
+            tracker.llm_calls += 1
+            tracker.in_tokens += 40
+            tracker.out_tokens += 10
+            sys_msg = messages[0]["content"]
+            if "core factual claims" in sys_msg:
+                return json.dumps({
+                    "claims": [
+                        {
+                            "text": "Aurora Observatory mirror is cooled to 38 Kelvin.",
+                            "answer": True,
+                            "depends_on": [],
+                        }
+                    ]
+                })
+            return "38 Kelvin"
+
+        def close(self):
+            pass
+
+    class StubNLI:
+        def __init__(self):
+            self.memo = {}
+            self.i_ent = 0
+            self.i_con = 2
+
+        def _windows(self, p):
+            return [f"{p.get('title', '')}: " + " ".join(p.get("sentences", []))]
+
+        def best(self, claim, passage):
+            return 0.96, 0.01
+
+        def _save_memo(self):
+            pass
+
+    with patch("backend.service.LLM", StubLLM), patch.object(service, "_get_nli", return_value=StubNLI()):
+        res = client.post(
+            "/api/qa/ask-live",
+            json={"question": "What temperature is the Aurora Observatory mirror cooled to?"},
+        )
+        assert res.status_code == 200
+        exec_id = res.json()["execution_id"]
+        assert res.json()["status"] == "running"
+
+        # Stream SSE events until execution_complete
+        sse_events = []
+        completion_payload = None
+        with client.stream("GET", f"/api/executions/{exec_id}/stream") as stream:
+            assert stream.status_code == 200
+            current_event = None
+            for line in stream.iter_lines():
+                if not line:
+                    continue
+                if line.startswith("event: "):
+                    current_event = line[len("event: "):].strip()
+                elif line.startswith("data: "):
+                    data = json.loads(line[len("data: "):])
+                    if current_event == "stage_event":
+                        sse_events.append(data)
+                    elif current_event == "execution_complete":
+                        completion_payload = data
+
+        assert completion_payload is not None
+        assert completion_payload["trace"]["final_answer"] == "38 Kelvin"
+        assert completion_payload["trace"]["abstained"] is False
+
+        stages_seen = [ev["stage"] for ev in sse_events]
+        for required_stage in [
+            "query_profiling",
+            "budget_allocation",
+            "document_retrieval",
+            "initial_answer",
+            "claim_decomposition",
+            "dag_construction",
+            "nli_verification",
+            "belief_propagation",
+            "adaptive_control",
+            "final_decision",
+        ]:
+            assert required_stage in stages_seen, f"Missing stage {required_stage} in {stages_seen}"
+
+        # Verify exact belief propagation math from frozen AdaptiveBeliefGraph (c0=0.5, w_s=1.8, p_ent=0.96)
+        belief_evs = [ev for ev in sse_events if ev["stage"] == "belief_propagation"]
+        assert belief_evs
+        calc = belief_evs[-1]["calculations"]["claims"][0]
+        assert abs(calc["updated_logit"] - (1.8 * 0.96)) < 1e-3
+        assert abs(calc["effective_conf"] - calc["sigmoid_conf"]) < 1e-4
+
+        # Verify historical replay endpoints return identical stored events without rerunning
+        list_res = client.get("/api/executions")
+        assert list_res.status_code == 200
+        assert any(item["execution_id"] == exec_id for item in list_res.json()["items"])
+
+        detail_res = client.get(f"/api/executions/{exec_id}")
+        assert detail_res.status_code == 200
+        detail = detail_res.json()
+        assert detail["status"] == "completed"
+        assert len(detail["events"]) == len(sse_events)
+        assert detail["trace"]["final_answer"] == "38 Kelvin"
+
+    client.delete("/api/documents?clear_history=true")

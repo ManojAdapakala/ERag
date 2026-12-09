@@ -1,12 +1,13 @@
 """FastAPI application for the E-RAG Adaptive Live Research Dashboard."""
 
+import json
 from pathlib import Path
-from typing import List, Tuple
+from typing import AsyncIterator, List, Tuple
 
 import anyio
 from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 from backend.ingestion import SUPPORTED_EXTENSIONS
@@ -157,6 +158,80 @@ async def ask_question(req: AskRequest) -> dict:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"E-RAG Adaptive execution failed: {exc}") from exc
+
+
+@app.post("/api/qa/ask-live")
+async def ask_question_live(req: AskRequest) -> dict:
+    try:
+        return await anyio.to_thread.run_sync(service.start_live_execution, req.question)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Failed to launch live execution: {exc}") from exc
+
+
+@app.get("/api/executions")
+def list_executions() -> dict:
+    return {"items": service.executions.list_summaries()}
+
+
+@app.get("/api/executions/{execution_id}")
+def get_execution(execution_id: str) -> dict:
+    rec = service.executions.get(execution_id)
+    if rec is None:
+        raise HTTPException(status_code=404, detail=f"Execution '{execution_id}' not found.")
+    return rec.to_detail()
+
+
+@app.get("/api/executions/{execution_id}/stream")
+async def stream_execution(execution_id: str) -> StreamingResponse:
+    rec = service.executions.get(execution_id)
+    if rec is None:
+        raise HTTPException(status_code=404, detail=f"Execution '{execution_id}' not found.")
+
+    def _wait_for_batch(cursor: int) -> Tuple[List[dict], str, dict | None, str | None]:
+        with rec.condition:
+            if cursor >= len(rec.events) and rec.status == "running":
+                rec.condition.wait(timeout=0.5)
+            batch = list(rec.events[cursor:])
+            return batch, rec.status, rec.trace, rec.error
+
+    async def event_generator() -> AsyncIterator[str]:
+        cursor = 0
+        idle_ticks = 0
+        while True:
+            batch, status, trace, error = await anyio.to_thread.run_sync(_wait_for_batch, cursor)
+            if batch:
+                idle_ticks = 0
+                for ev in batch:
+                    cursor += 1
+                    yield f"event: stage_event\ndata: {json.dumps(ev, ensure_ascii=False)}\n\n"
+            else:
+                idle_ticks += 1
+                if idle_ticks >= 15:
+                    idle_ticks = 0
+                    yield ": keepalive\n\n"
+
+            if status == "completed" and cursor >= len(rec.events):
+                payload = json.dumps({"execution_id": execution_id, "trace": trace}, ensure_ascii=False)
+                yield f"event: execution_complete\ndata: {payload}\n\n"
+                break
+            if status == "failed" and cursor >= len(rec.events):
+                payload = json.dumps({"execution_id": execution_id, "error": error or "Execution failed"}, ensure_ascii=False)
+                yield f"event: execution_error\ndata: {payload}\n\n"
+                break
+
+    return StreamingResponse(
+        event_generator(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        },
+    )
 
 
 if FRONTEND_DIST.exists() and (FRONTEND_DIST / "index.html").exists():

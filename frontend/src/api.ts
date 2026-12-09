@@ -2,6 +2,9 @@ import type {
   CorpusStatus,
   DocumentChunkItem,
   EngineSettings,
+  ExecutionDetail,
+  ExecutionEvent,
+  ExecutionSummary,
   HealthResponse,
   QATraceResponse,
   UploadJobStatus,
@@ -137,4 +140,79 @@ export async function fetchQAHistory(): Promise<{ items: QATraceResponse[] }> {
 export async function clearQAHistory(): Promise<{ cleared: boolean }> {
   const res = await fetch('/api/qa/history', { method: 'DELETE' });
   return handleJson(res);
+}
+
+export async function askQuestionLive(
+  question: string
+): Promise<{ execution_id: string; question: string; status: string }> {
+  const res = await fetch('/api/qa/ask-live', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ question }),
+  });
+  return handleJson(res);
+}
+
+export async function fetchExecutions(): Promise<{ items: ExecutionSummary[] }> {
+  const res = await fetch('/api/executions');
+  return handleJson(res);
+}
+
+export async function fetchExecutionDetail(executionId: string): Promise<ExecutionDetail> {
+  const res = await fetch(`/api/executions/${encodeURIComponent(executionId)}`);
+  return handleJson(res);
+}
+
+export function subscribeExecutionStream(
+  executionId: string,
+  handlers: {
+    onEvent: (ev: ExecutionEvent) => void;
+    onComplete: (trace: QATraceResponse) => void;
+    onError: (errMsg: string) => void;
+  }
+): () => void {
+  const es = new EventSource(`/api/executions/${encodeURIComponent(executionId)}/stream`);
+  let closed = false;
+
+  es.addEventListener('stage_event', (msg) => {
+    try {
+      const parsed = JSON.parse((msg as MessageEvent).data) as ExecutionEvent;
+      handlers.onEvent(parsed);
+    } catch {
+      // ignore malformed frame
+    }
+  });
+
+  es.addEventListener('execution_complete', (msg) => {
+    closed = true;
+    es.close();
+    try {
+      const parsed = JSON.parse((msg as MessageEvent).data) as { trace: QATraceResponse };
+      handlers.onComplete(parsed.trace);
+    } catch {
+      handlers.onError('Malformed completion payload from server.');
+    }
+  });
+
+  es.addEventListener('execution_error', (msg) => {
+    closed = true;
+    es.close();
+    try {
+      const parsed = JSON.parse((msg as MessageEvent).data) as { error?: string };
+      handlers.onError(parsed.error || 'Execution failed.');
+    } catch {
+      handlers.onError('Execution failed.');
+    }
+  });
+
+  es.onerror = () => {
+    if (!closed && es.readyState === EventSource.CLOSED) {
+      handlers.onError('Live execution stream disconnected.');
+    }
+  };
+
+  return () => {
+    closed = true;
+    es.close();
+  };
 }

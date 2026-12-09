@@ -288,8 +288,68 @@ export interface QATraceResponse {
 
 export interface ChatTurn {
   id: string;
+  executionId?: string;
   question: string;
   status: 'loading' | 'done' | 'error';
   trace?: QATraceResponse;
   error?: string;
+}
+
+export type ArchitectureStageId =
+  | 'query_profiling'
+  | 'budget_allocation'
+  | 'document_retrieval'
+  | 'initial_answer'
+  | 'claim_decomposition'
+  | 'dag_construction'
+  | 'nli_verification'
+  | 'belief_propagation'
+  | 'adaptive_control'
+  | 'final_decision';
+
+export type StageVisualStatus =
+  | 'idle'
+  | 'active'
+  | 'completed'
+  | 'waiting_evidence'
+  | 'alert';
+
+export interface ExecutionEvent {
+  seq: number;
+  execution_id: string;
+  timestamp: string;
+  elapsed_ms: number;
+  stage: ArchitectureStageId;
+  stage_label: string;
+  operation: string;
+  status: 'active' | 'completed' | 'waiting_evidence' | 'alert';
+  hop: number;
+  duration_ms: number | null;
+  operations_completed: number;
+  explanation: string;
+  input_data: Record<string, any>;
+  output_data: Record<string, any>;
+  calculations: Record<string, any> | null;
+}
+
+export interface ExecutionSummary {
+  execution_id: string;
+  question: string;
+  retriever_method: string;
+  model_name: string;
+  created_at: string;
+  status: 'running' | 'completed' | 'failed';
+  event_count: number;
+  final_answer: string | null;
+  abstained: boolean | null;
+  answer_confidence: number | null;
+  total_hops: number | null;
+  wall_clock_ms: number | null;
+  stop_reason: string | null;
+  error: string | null;
+}
+
+export interface ExecutionDetail extends ExecutionSummary {
+  events: ExecutionEvent[];
+  trace: (QATraceResponse & { execution_id?: string }) | null;
 }

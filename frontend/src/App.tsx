@@ -5,26 +5,31 @@ import {
   BrainCircuit,
   PanelLeft,
   PanelRight,
+  Workflow,
   X,
 } from 'lucide-react';
 import {
-  askQuestion,
+  askQuestionLive,
   clearAllDocuments,
   clearQAHistory,
   deleteDocument,
   fetchDocumentChunks,
   fetchDocuments,
+  fetchExecutionDetail,
+  fetchExecutions,
   fetchHealth,
   fetchQAHistory,
   fetchUploadJob,
   loadSampleCorpus,
   pasteDocumentText,
   resetSettings,
+  subscribeExecutionStream,
   updateSettings,
   uploadFilesWithProgress,
 } from './api';
 import { ChatPanel } from './components/ChatPanel';
 import { LeftSidebar } from './components/LeftSidebar';
+import { LiveProcessPage } from './components/live/LiveProcessPage';
 import { RightInspector } from './components/RightInspector';
 import type {
   ChatTurn,
@@ -32,6 +37,8 @@ import type {
   DocumentChunkItem,
   DocumentSummary,
   EngineSettings,
+  ExecutionDetail,
+  ExecutionSummary,
   HealthResponse,
   UploadJobStatus,
 } from './types';
@@ -81,6 +88,13 @@ export function App() {
     chunks: DocumentChunkItem[];
   } | null>(null);
 
+  // Active page & live execution visualization state
+  const [activePage, setActivePage] = useState<'workspace' | 'live'>('workspace');
+  const [executions, setExecutions] = useState<ExecutionSummary[]>([]);
+  const [executionDetails, setExecutionDetails] = useState<Record<string, ExecutionDetail>>({});
+  const [activeExecutionId, setActiveExecutionId] = useState<string | null>(null);
+  const streamCleanupRef = useRef<(() => void) | null>(null);
+
   // Mobile/tablet responsive drawers & expanded trace modal
   const [mobileLeftOpen, setMobileLeftOpen] = useState(false);
   const [mobileRightOpen, setMobileRightOpen] = useState(false);
@@ -96,17 +110,25 @@ export function App() {
 
   const loadInitialState = useCallback(async () => {
     try {
-      const [h, c, hist] = await Promise.all([
+      const [h, c, hist, execList] = await Promise.all([
         fetchHealth(),
         fetchDocuments(),
         fetchQAHistory(),
+        fetchExecutions(),
       ]);
       setHealth(h);
       setSettings(h.settings);
       setCorpus(c);
+      if (execList?.items) {
+        setExecutions(execList.items);
+        if (execList.items.length > 0) {
+          setActiveExecutionId((prev) => prev || execList.items[0].execution_id);
+        }
+      }
       if (hist.items && hist.items.length > 0) {
         const loadedTurns: ChatTurn[] = hist.items.map((item) => ({
           id: item.question_id,
+          executionId: (item as { execution_id?: string }).execution_id || item.question_id,
           question: item.question,
           status: 'done',
           trace: item,
@@ -123,6 +145,7 @@ export function App() {
     loadInitialState();
     return () => {
       if (pollTimerRef.current !== null) window.clearInterval(pollTimerRef.current);
+      if (streamCleanupRef.current !== null) streamCleanupRef.current();
     };
   }, [loadInitialState]);
 
@@ -314,23 +337,145 @@ export function App() {
     setBannerError(null);
 
     try {
-      const trace = await askQuestion(question);
+      const liveStart = await askQuestionLive(question);
+      const execId = liveStart.execution_id;
+
       setTurns((prev) =>
-        prev.map((t) =>
-          t.id === tempId ? { id: trace.question_id, question, status: 'done', trace } : t
-        )
+        prev.map((t) => (t.id === tempId ? { ...t, executionId: execId } : t))
       );
-      setSelectedTurnId(trace.question_id);
-      // Refresh health badge (e.g. nli_loaded)
-      fetchHealth().then(setHealth).catch(() => {});
+
+      const initialDetail: ExecutionDetail = {
+        execution_id: execId,
+        question,
+        retriever_method: settings.retriever_method,
+        model_name: health?.model_name || 'openai/gpt-oss-20b',
+        created_at: new Date().toISOString(),
+        status: 'running',
+        event_count: 0,
+        final_answer: null,
+        abstained: null,
+        answer_confidence: null,
+        total_hops: null,
+        wall_clock_ms: null,
+        stop_reason: null,
+        error: null,
+        events: [],
+        trace: null,
+      };
+      setExecutionDetails((prev) => ({ ...prev, [execId]: initialDetail }));
+      setExecutions((prev) => [initialDetail, ...prev]);
+      setActiveExecutionId(execId);
+
+      if (streamCleanupRef.current) {
+        streamCleanupRef.current();
+      }
+      streamCleanupRef.current = subscribeExecutionStream(execId, {
+        onEvent: (ev) => {
+          setExecutionDetails((prev) => {
+            const existing = prev[execId];
+            if (!existing) return prev;
+            if (existing.events.some((e) => e.seq === ev.seq)) return prev;
+            return {
+              ...prev,
+              [execId]: {
+                ...existing,
+                event_count: existing.events.length + 1,
+                events: [...existing.events, ev],
+              },
+            };
+          });
+        },
+        onComplete: (trace) => {
+          setExecutionDetails((prev) => {
+            const existing = prev[execId];
+            if (!existing) return prev;
+            return {
+              ...prev,
+              [execId]: {
+                ...existing,
+                status: 'completed',
+                final_answer: trace.final_answer,
+                abstained: trace.abstained,
+                answer_confidence: trace.epistemic_state.answer_confidence,
+                total_hops: trace.total_hops,
+                wall_clock_ms: trace.budget_trace.wall_clock_ms,
+                stop_reason: trace.stop_reason,
+                trace,
+              },
+            };
+          });
+          setExecutions((prev) =>
+            prev.map((ex) =>
+              ex.execution_id === execId
+                ? {
+                    ...ex,
+                    status: 'completed',
+                    final_answer: trace.final_answer,
+                    abstained: trace.abstained,
+                    answer_confidence: trace.epistemic_state.answer_confidence,
+                    total_hops: trace.total_hops,
+                    wall_clock_ms: trace.budget_trace.wall_clock_ms,
+                    stop_reason: trace.stop_reason,
+                  }
+                : ex
+            )
+          );
+          setTurns((prev) =>
+            prev.map((t) =>
+              t.id === tempId
+                ? { id: trace.question_id, executionId: execId, question, status: 'done', trace }
+                : t
+            )
+          );
+          setSelectedTurnId(trace.question_id);
+          setIsAsking(false);
+          fetchHealth().then(setHealth).catch(() => {});
+        },
+        onError: (errMsg) => {
+          setExecutionDetails((prev) => {
+            const existing = prev[execId];
+            if (!existing) return prev;
+            return {
+              ...prev,
+              [execId]: { ...existing, status: 'failed', error: errMsg },
+            };
+          });
+          setExecutions((prev) =>
+            prev.map((ex) =>
+              ex.execution_id === execId ? { ...ex, status: 'failed', error: errMsg } : ex
+            )
+          );
+          setTurns((prev) =>
+            prev.map((t) =>
+              t.id === tempId ? { ...t, status: 'error', error: errMsg } : t
+            )
+          );
+          setIsAsking(false);
+        },
+      });
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Question answering failed.';
       setTurns((prev) =>
         prev.map((t) => (t.id === tempId ? { ...t, status: 'error', error: msg } : t))
       );
-    } finally {
       setIsAsking(false);
     }
+  };
+
+  const handleOpenLiveArchitecture = async (executionId?: string) => {
+    const targetId = executionId || activeExecutionId || executions[0]?.execution_id || null;
+    if (targetId) {
+      setActiveExecutionId(targetId);
+      if (!executionDetails[targetId]) {
+        try {
+          const detail = await fetchExecutionDetail(targetId);
+          setExecutionDetails((prev) => ({ ...prev, [targetId]: detail }));
+        } catch {
+          // ignore if unavailable
+        }
+      }
+    }
+    setActivePage('live');
   };
 
   const handleClearChat = async () => {
@@ -341,6 +486,9 @@ export function App() {
     }
     setTurns([]);
     setSelectedTurnId(null);
+    setExecutions([]);
+    setExecutionDetails({});
+    setActiveExecutionId(null);
   };
 
   const selectedTurn = turns.find((t) => t.id === selectedTurnId) || null;
@@ -380,6 +528,26 @@ export function App() {
         </div>
 
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() =>
+              activePage === 'live'
+                ? setActivePage('workspace')
+                : handleOpenLiveArchitecture()
+            }
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors ${
+              activePage === 'live'
+                ? 'border-blue-600 bg-blue-600 text-white shadow-xs'
+                : 'border-blue-200 bg-blue-50/70 text-blue-700 hover:bg-blue-100'
+            }`}
+          >
+            <Workflow className="h-3.5 w-3.5" />
+            Live Architecture
+            {isAsking && (
+              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-ping" />
+            )}
+          </button>
+
           <div className="hidden sm:flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50/50 px-3 py-1 text-[11px] text-slate-700">
             <Activity className="h-3.5 w-3.5 text-blue-600" />
             <span>
@@ -395,15 +563,17 @@ export function App() {
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setMobileRightOpen(!mobileRightOpen)}
-            className="xl:hidden inline-flex items-center gap-1 rounded-lg border border-blue-100 bg-blue-50/50 px-2.5 py-1.5 text-xs font-medium text-blue-700 hover:bg-blue-100/70"
-            title="Toggle trace inspector"
-          >
-            <PanelRight className="h-4 w-4" />
-            <span className="hidden sm:inline">Inspector</span>
-          </button>
+          {activePage === 'workspace' && (
+            <button
+              type="button"
+              onClick={() => setMobileRightOpen(!mobileRightOpen)}
+              className="xl:hidden inline-flex items-center gap-1 rounded-lg border border-blue-100 bg-blue-50/50 px-2.5 py-1.5 text-xs font-medium text-blue-700 hover:bg-blue-100/70"
+              title="Toggle trace inspector"
+            >
+              <PanelRight className="h-4 w-4" />
+              <span className="hidden sm:inline">Inspector</span>
+            </button>
+          )}
         </div>
       </header>
 
@@ -424,85 +594,95 @@ export function App() {
         </div>
       )}
 
-      {/* 3-Column Research Workspace */}
-      <div className="relative flex flex-1 min-h-0 overflow-hidden">
-        {/* Mobile drawer backdrop */}
-        {(mobileLeftOpen || mobileRightOpen) && (
+      {/* Main Content: Live Architecture Page OR 3-Column Workspace */}
+      {activePage === 'live' ? (
+        <LiveProcessPage
+          executions={executions}
+          activeExecution={activeExecutionId ? executionDetails[activeExecutionId] || null : null}
+          onSelectExecution={(id) => handleOpenLiveArchitecture(id)}
+          onBackToChat={() => setActivePage('workspace')}
+        />
+      ) : (
+        <div className="relative flex flex-1 min-h-0 overflow-hidden">
+          {/* Mobile drawer backdrop */}
+          {(mobileLeftOpen || mobileRightOpen) && (
+            <div
+              onClick={() => {
+                setMobileLeftOpen(false);
+                setMobileRightOpen(false);
+              }}
+              className="fixed inset-0 top-13 z-20 bg-slate-900/30 xl:hidden"
+            />
+          )}
+
+          {/* Left Sidebar (Desktop fixed, Mobile drawer) */}
           <div
-            onClick={() => {
-              setMobileLeftOpen(false);
-              setMobileRightOpen(false);
-            }}
-            className="fixed inset-0 top-13 z-20 bg-slate-900/30 xl:hidden"
-          />
-        )}
+            className={`${
+              mobileLeftOpen ? 'fixed top-13 bottom-0 left-0 z-30 w-80 shadow-xl' : 'hidden'
+            } lg:static lg:block lg:w-80 xl:w-84 shrink-0 h-full`}
+          >
+            <LeftSidebar
+              corpus={corpus}
+              settings={settings}
+              uploadJob={uploadJob}
+              uploadTransferPct={uploadTransferPct}
+              isUploading={isUploading}
+              isUpdatingSettings={isUpdatingSettings}
+              onUploadFiles={handleUploadFiles}
+              onPasteText={handlePasteText}
+              onLoadSample={handleLoadSample}
+              onDeleteDoc={handleDeleteDoc}
+              onClearDocs={handleClearDocs}
+              onInspectChunks={handleInspectChunks}
+              onUpdateSettings={handleUpdateSettings}
+              onResetSettings={handleResetSettings}
+              inspectedDoc={inspectedDoc}
+              onCloseInspect={() => setInspectedDoc(null)}
+            />
+          </div>
 
-        {/* Left Sidebar (Desktop fixed, Mobile drawer) */}
-        <div
-          className={`${
-            mobileLeftOpen ? 'fixed top-13 bottom-0 left-0 z-30 w-80 shadow-xl' : 'hidden'
-          } lg:static lg:block lg:w-80 xl:w-84 shrink-0 h-full`}
-        >
-          <LeftSidebar
-            corpus={corpus}
-            settings={settings}
-            uploadJob={uploadJob}
-            uploadTransferPct={uploadTransferPct}
-            isUploading={isUploading}
-            isUpdatingSettings={isUpdatingSettings}
-            onUploadFiles={handleUploadFiles}
-            onPasteText={handlePasteText}
-            onLoadSample={handleLoadSample}
-            onDeleteDoc={handleDeleteDoc}
-            onClearDocs={handleClearDocs}
-            onInspectChunks={handleInspectChunks}
-            onUpdateSettings={handleUpdateSettings}
-            onResetSettings={handleResetSettings}
-            inspectedDoc={inspectedDoc}
-            onCloseInspect={() => setInspectedDoc(null)}
-          />
-        </div>
+          {/* Center ChatGPT-style QA Panel */}
+          <div className="flex-1 min-w-0 h-full">
+            <ChatPanel
+              corpus={corpus}
+              turns={turns}
+              selectedTurnId={selectedTurnId}
+              isAsking={isAsking}
+              groqConfigured={health?.groq_configured ?? true}
+              onAsk={handleAsk}
+              onSelectTurn={(id) => {
+                setSelectedTurnId(id);
+                triggerInspectorPulse();
+                setMobileRightOpen(true);
+              }}
+              onInspectTrace={(id) => {
+                setSelectedTurnId(id);
+                triggerInspectorPulse();
+                setTraceModalOpen(true);
+              }}
+              onViewLiveProcess={(execId) => handleOpenLiveArchitecture(execId)}
+              onClearChat={handleClearChat}
+            />
+          </div>
 
-        {/* Center ChatGPT-style QA Panel */}
-        <div className="flex-1 min-w-0 h-full">
-          <ChatPanel
-            corpus={corpus}
-            turns={turns}
-            selectedTurnId={selectedTurnId}
-            isAsking={isAsking}
-            groqConfigured={health?.groq_configured ?? true}
-            onAsk={handleAsk}
-            onSelectTurn={(id) => {
-              setSelectedTurnId(id);
-              triggerInspectorPulse();
-              setMobileRightOpen(true);
-            }}
-            onInspectTrace={(id) => {
-              setSelectedTurnId(id);
-              triggerInspectorPulse();
-              setTraceModalOpen(true);
-            }}
-            onClearChat={handleClearChat}
-          />
+          {/* Right Research Trace Inspector */}
+          <div
+            className={`${
+              mobileRightOpen ? 'fixed top-13 bottom-0 right-0 z-30 w-[92vw] sm:w-[440px] shadow-xl' : 'hidden'
+            } xl:static xl:block xl:w-[440px] 2xl:w-[480px] shrink-0 h-full`}
+          >
+            <RightInspector
+              trace={selectedTurn?.trace || null}
+              highlightPulse={inspectorPulse}
+              isExpanded={traceModalOpen}
+              onToggleExpand={() => {
+                if (selectedTurn?.trace) setTraceModalOpen((v) => !v);
+              }}
+              onClose={mobileRightOpen ? () => setMobileRightOpen(false) : undefined}
+            />
+          </div>
         </div>
-
-        {/* Right Research Trace Inspector */}
-        <div
-          className={`${
-            mobileRightOpen ? 'fixed top-13 bottom-0 right-0 z-30 w-[92vw] sm:w-[440px] shadow-xl' : 'hidden'
-          } xl:static xl:block xl:w-[440px] 2xl:w-[480px] shrink-0 h-full`}
-        >
-          <RightInspector
-            trace={selectedTurn?.trace || null}
-            highlightPulse={inspectorPulse}
-            isExpanded={traceModalOpen}
-            onToggleExpand={() => {
-              if (selectedTurn?.trace) setTraceModalOpen((v) => !v);
-            }}
-            onClose={mobileRightOpen ? () => setMobileRightOpen(false) : undefined}
-          />
-        </div>
-      </div>
+      )}
 
       {/* Expanded Full-Width Epistemic Trace Modal */}
       {traceModalOpen && selectedTurn?.trace && (

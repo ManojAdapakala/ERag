@@ -12,7 +12,6 @@ import uuid
 
 from src.adaptive.answer import AnswerAbstentionController
 from src.adaptive.budget import EmergencyCeilings
-from src.adaptive.engine import AdaptiveERAGEngine
 from src.adaptive.evidence import EvidenceEvaluator
 from src.adaptive.reasoning_controller import AdaptiveExecutionTrace
 from src.config import load_cfg
@@ -21,7 +20,9 @@ from src.eval.metrics import is_unknown
 from src.llm.client import LLM, Tracker
 from src.retrieval.index import BM25Retriever, Embedder, MODEL_ALIASES, Retriever
 
+from backend.execution_store import ExecutionRecord, ExecutionStore
 from backend.ingestion import DocumentChunk, UploadedDocument, ingest_document
+from backend.instrumentation import ExecutionContextState, InstrumentedAdaptiveERAGEngine
 from backend.schemas import CorpusStatus, DocumentSummary, EngineSettings, SettingsUpdateRequest, UploadJobStatus
 
 
@@ -106,6 +107,7 @@ class ERAGWebService:
         self._nli: Optional[NLI] = None
         self._jobs: Dict[str, UploadJobStatus] = {}
         self.qa_history: List[Dict[str, Any]] = []
+        self.executions = ExecutionStore()
 
     @staticmethod
     def _settings_from_cfg(cfg: Dict[str, Any]) -> EngineSettings:
@@ -430,14 +432,15 @@ class ERAGWebService:
             self.retriever = None
             if clear_history:
                 self.qa_history.clear()
+                self.executions.clear()
             return self.get_corpus_status()
 
     def clear_history(self) -> None:
         with self._lock:
             self.qa_history.clear()
+            self.executions.clear()
 
-    def ask_question(self, question: str) -> Dict[str, Any]:
-        """Run the actual E-RAG Adaptive engine on the active document index."""
+    def _prepare_qa_context(self, question: str) -> Tuple[str, Any, Dict[str, Any], EngineSettings, Dict[str, DocumentChunk], Dict[str, DocumentChunk]]:
         q = question.strip()
         if not q:
             raise ValueError("Question cannot be empty.")
@@ -455,7 +458,19 @@ class ERAGWebService:
             raise RuntimeError(
                 "GROQ_API_KEY is not configured. Set GROQ_API_KEY in .env or your environment before asking questions."
             )
+        return q, retriever, cfg, settings_snapshot, chunks_by_id, chunks_by_title
 
+    def _run_execution_sync(
+        self,
+        q: str,
+        execution_id: str,
+        rec: ExecutionRecord,
+        retriever: Any,
+        cfg: Dict[str, Any],
+        settings_snapshot: EngineSettings,
+        chunks_by_id: Dict[str, DocumentChunk],
+        chunks_by_title: Dict[str, DocumentChunk],
+    ) -> Dict[str, Any]:
         WEB_CACHE_DIR.mkdir(parents=True, exist_ok=True)
         llm = LLM(
             cfg,
@@ -464,34 +479,33 @@ class ERAGWebService:
             cache_path=str(WEB_CACHE_DIR / "llm_cache.sqlite"),
         )
         tracker = Tracker()
+        model_name = str(cfg.get("model", {}).get("name", "openai/gpt-oss-20b"))
+        ctx = ExecutionContextState(
+            emit=rec.add_event,
+            total_corpus_chunks=len(chunks_by_id),
+            retriever_method=settings_snapshot.retriever_method,
+            model_name=model_name,
+        )
 
         try:
             with self._engine_lock:
                 nli = self._get_nli()
                 ceilings = EmergencyCeilings.from_config(cfg)
-                evidence_eval = EvidenceEvaluator(
-                    theta_s=settings_snapshot.theta_s,
-                    theta_c=settings_snapshot.theta_c,
-                    verification_mode=settings_snapshot.verification_mode,
-                )
-                answer_ctrl = AnswerAbstentionController(
-                    theta_abs=settings_snapshot.theta_abs,
-                    theta_veto_c=settings_snapshot.theta_contradiction,
-                )
-                engine = AdaptiveERAGEngine(
-                    evidence_evaluator=evidence_eval,
-                    answer_controller=answer_ctrl,
+                engine = InstrumentedAdaptiveERAGEngine(
+                    ctx=ctx,
                     ceilings=ceilings,
                     theta_fast=settings_snapshot.theta_fast,
                     theta_gap=settings_snapshot.theta_gap,
                     theta_abs=settings_snapshot.theta_abs,
                     theta_contradiction=settings_snapshot.theta_contradiction,
+                    theta_s=settings_snapshot.theta_s,
+                    theta_c=settings_snapshot.theta_c,
+                    verification_mode=settings_snapshot.verification_mode,
                 )
 
-                qid = f"q_{uuid.uuid4().hex[:10]}"
                 runner_item = {
-                    "id": qid,
-                    "_id": qid,
+                    "id": execution_id,
+                    "_id": execution_id,
                     "dataset": "uploaded_documents",
                     "question": q,
                     "answer": "",
@@ -509,6 +523,9 @@ class ERAGWebService:
                 )
                 elapsed_ms = (time.perf_counter() - t0) * 1000.0
                 nli._save_memo()
+        except Exception as exc:
+            rec.mark_failed(str(exc))
+            raise
         finally:
             llm.close()
 
@@ -520,11 +537,71 @@ class ERAGWebService:
             chunks_by_title=chunks_by_title,
             settings_snapshot=settings_snapshot,
         )
+        result["execution_id"] = execution_id
+        result["events"] = list(rec.events)
 
         with self._lock:
             self.qa_history.append(result)
-
+        rec.mark_completed(result)
         return result
+
+    def start_live_execution(self, question: str) -> Dict[str, Any]:
+        """Register an execution ID immediately and run E-RAG Adaptive in a background thread."""
+        q, retriever, cfg, settings_snapshot, chunks_by_id, chunks_by_title = self._prepare_qa_context(question)
+        execution_id = f"exec_{uuid.uuid4().hex[:10]}"
+        model_name = str(cfg.get("model", {}).get("name", "openai/gpt-oss-20b"))
+        rec = self.executions.create(
+            execution_id=execution_id,
+            question=q,
+            retriever_method=settings_snapshot.retriever_method,
+            model_name=model_name,
+        )
+
+        def _worker() -> None:
+            try:
+                self._run_execution_sync(
+                    q=q,
+                    execution_id=execution_id,
+                    rec=rec,
+                    retriever=retriever,
+                    cfg=cfg,
+                    settings_snapshot=settings_snapshot,
+                    chunks_by_id=chunks_by_id,
+                    chunks_by_title=chunks_by_title,
+                )
+            except Exception:
+                # Failure already recorded on `rec` via mark_failed()
+                pass
+
+        t = threading.Thread(target=_worker, daemon=True)
+        t.start()
+        return {
+            "execution_id": execution_id,
+            "question": q,
+            "status": "running",
+        }
+
+    def ask_question(self, question: str) -> Dict[str, Any]:
+        """Run the actual E-RAG Adaptive engine synchronously while recording full live events."""
+        q, retriever, cfg, settings_snapshot, chunks_by_id, chunks_by_title = self._prepare_qa_context(question)
+        execution_id = f"exec_{uuid.uuid4().hex[:10]}"
+        model_name = str(cfg.get("model", {}).get("name", "openai/gpt-oss-20b"))
+        rec = self.executions.create(
+            execution_id=execution_id,
+            question=q,
+            retriever_method=settings_snapshot.retriever_method,
+            model_name=model_name,
+        )
+        return self._run_execution_sync(
+            q=q,
+            execution_id=execution_id,
+            rec=rec,
+            retriever=retriever,
+            cfg=cfg,
+            settings_snapshot=settings_snapshot,
+            chunks_by_id=chunks_by_id,
+            chunks_by_title=chunks_by_title,
+        )
 
     def _format_trace_response(
         self,
