@@ -188,6 +188,21 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
                 }}
               />
               <div
+                tabIndex={0}
+                onPaste={(e) => {
+                  const files = e.clipboardData?.files;
+                  if (files && files.length > 0) {
+                    e.preventDefault();
+                    handleFiles(files);
+                    return;
+                  }
+                  const pasted = e.clipboardData?.getData('text/plain');
+                  if (pasted && pasted.trim()) {
+                    e.preventDefault();
+                    setPasteContent(pasted);
+                    setInputMode('paste');
+                  }
+                }}
                 onDragOver={(e) => {
                   e.preventDefault();
                   setIsDragging(true);
@@ -199,7 +214,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
                   handleFiles(e.dataTransfer.files);
                 }}
                 onClick={() => !isUploading && fileInputRef.current?.click()}
-                className={`cursor-pointer rounded-xl border-2 border-dashed p-4 text-center transition-all ${
+                className={`cursor-pointer rounded-xl border-2 border-dashed p-4 text-center transition-all focus:outline-none focus:ring-2 focus:ring-blue-200 ${
                   isDragging
                     ? 'border-blue-500 bg-blue-50/90 scale-[1.01]'
                     : 'border-blue-200 bg-blue-50/40 hover:border-blue-400 hover:bg-blue-50/70'
@@ -270,7 +285,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
                   ) : (
                     <PlusCircle className="h-3.5 w-3.5" />
                   )}
-                  Add & Index Text
+                  Upload & Index Text
                 </button>
               </div>
             </form>
