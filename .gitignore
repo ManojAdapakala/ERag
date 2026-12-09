@@ -92,7 +92,12 @@ data/cache/
 *.swp
 *.swo
 *~
+~$*
 *.lock
+
+# 13. Frontend Dependencies & Production Bundles
+node_modules/
+frontend/dist/
 
 # 10. IDE & OS Artifacts
 .vscode/
