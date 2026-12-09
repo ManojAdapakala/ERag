@@ -63,6 +63,7 @@ export interface EngineSettings {
   max_pool_size: number;
   max_llm_calls: number;
   max_nli_ops: number;
+  max_wall_clock_s: number;
   use_cache: boolean;
 }
 

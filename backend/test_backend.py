@@ -141,6 +141,7 @@ def test_fastapi_upload_settings_and_qa_flow():
     assert r_res.json()["model_name"] == "openai/gpt-oss-20b"
     assert r_res.json()["answer_temperature"] == 0.0
     assert r_res.json()["sc_temperature"] == 0.7
+    assert r_res.json()["max_wall_clock_s"] == 60.0
 
     # 5. Delete one doc and clear
     del_res = client.delete(f"/api/documents/{doc_id}")

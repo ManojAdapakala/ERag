@@ -21,6 +21,7 @@ class EngineSettings(BaseModel):
     max_pool_size: int = Field(default=15, ge=3, le=30)
     max_llm_calls: int = Field(default=12, ge=2, le=30)
     max_nli_ops: int = Field(default=40, ge=5, le=100)
+    max_wall_clock_s: float = Field(default=60.0, ge=5.0, le=300.0)
     use_cache: bool = Field(default=True)
 
 
@@ -41,6 +42,7 @@ class SettingsUpdateRequest(BaseModel):
     max_pool_size: Optional[int] = Field(default=None, ge=3, le=30)
     max_llm_calls: Optional[int] = Field(default=None, ge=2, le=30)
     max_nli_ops: Optional[int] = Field(default=None, ge=5, le=100)
+    max_wall_clock_s: Optional[float] = Field(default=None, ge=5.0, le=300.0)
     use_cache: Optional[bool] = None
 
 

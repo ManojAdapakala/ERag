@@ -133,6 +133,7 @@ class ERAGWebService:
             max_pool_size=int(ceil_cfg.get("max_pool_size", 15)),
             max_llm_calls=int(ceil_cfg.get("max_llm_calls", 12)),
             max_nli_ops=int(ceil_cfg.get("max_nli_ops", 40)),
+            max_wall_clock_s=60.0,
             use_cache=True,
         )
 
@@ -163,6 +164,7 @@ class ERAGWebService:
         ceil_cfg["max_pool_size"] = self.settings.max_pool_size
         ceil_cfg["max_llm_calls"] = self.settings.max_llm_calls
         ceil_cfg["max_nli_ops"] = self.settings.max_nli_ops
+        ceil_cfg["max_wall_clock_s"] = self.settings.max_wall_clock_s
         return cfg
 
     def _get_embedder(self, method: str) -> Embedder:

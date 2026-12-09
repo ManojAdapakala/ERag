@@ -557,6 +557,20 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
                       className="w-full rounded border border-blue-200 bg-white px-2 py-1 text-xs"
                     />
                   </div>
+                  <div>
+                    <label className="block text-[10px] text-slate-500 mb-0.5">Maximum Wall-Clock Time (seconds)</label>
+                    <input
+                      type="number"
+                      min={5}
+                      max={300}
+                      step={5}
+                      value={settings.max_wall_clock_s}
+                      onChange={(e) =>
+                        onUpdateSettings({ max_wall_clock_s: Number(e.target.value) || 60 })
+                      }
+                      className="w-full rounded border border-blue-200 bg-white px-2 py-1 text-xs"
+                    />
+                  </div>
                 </div>
 
                 <div className="flex items-center justify-between pt-1">

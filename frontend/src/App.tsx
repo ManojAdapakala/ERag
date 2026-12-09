@@ -62,6 +62,7 @@ const DEFAULT_SETTINGS: EngineSettings = {
   max_pool_size: 15,
   max_llm_calls: 12,
   max_nli_ops: 40,
+  max_wall_clock_s: 60.0,
   use_cache: true,
 };
 
